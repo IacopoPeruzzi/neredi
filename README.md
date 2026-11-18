@@ -1,4 +1,6 @@
-# DiDi — Diagnostic Dialogue
+# NeReDi MSK — Clinical MSK Reasoning Assistant
+
+> Copia indipendente di DiDi (Diagnostic Dialogue) adattata a NeReDi MSK, assistente al ragionamento clinico per fisioterapisti. Stato e decisioni: [`CLAUDE.md`](CLAUDE.md). Il resto di questo file descrive ancora DiDi, da cui NeReDi parte, ed è da riscrivere quando il backend sarà definito.
 
 Partner di ragionamento clinico basato su AI per **medici**: gestione pazienti, documenti (Google Drive + estrazione PDF/OCR + RAG) e chat con citazioni cliccabili. Progetto di ricerca, Università di Siena. Licenza proprietaria.
 
