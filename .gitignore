@@ -32,3 +32,6 @@ coverage/
 playwright-report/
 test-results/
 .sqltest*
+
+# Build dell'anteprima UI (vedi CLAUDE.md)
+dist-preview/
