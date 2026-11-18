@@ -15,6 +15,22 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
   `feat/*`, `fix/*`, `chore/*` partono da `main`. Un task = un branch; il merge in `main` è locale con `--no-ff` dopo la verifica. Commit in Conventional Commits, in italiano.
   Il commit di baseline da DiDi è il primo della storia (`857af35`).
   Mai force-push, rebase o amend di commit già pubblicati.
+- **Flusso dell'interfaccia (18/11/2026):** Paziente (si seleziona o si crea, con i dati anagrafici) → Documenti → Validazione → Chat dedicata al paziente. I **documenti sono facoltativi**:
+  da «Documenti» il pulsante «Prosegui senza documenti» apre la chat sul caso (`startChat` in `src/hooks/useSessionWorkflow.ts`), e i referti si possono aggiungere in qualsiasi momento dalla chat. **La validazione resta**
+  come fase separata per i documenti caricati (evita che estrazioni errate entrino nel ragionamento senza essere viste). Le etichette «Fase 2/3/4» (Documenti/Validazione/Chat) contano la scelta del paziente come Fase 1.
+  Il primo messaggio della chat segue la Fase 0 del prompt NeReDi (presentazione e invito a presentare il caso) e cambia se ci sono documenti validati o no.
+- **Cartella clinica del paziente (18/11/2026):** modello «Cartella clinica dello sportivo» (Master Ma.S.F., Università di Siena), **sul paziente** e richiamata in ogni sessione. Cinque sezioni: anagrafica,
+  anamnesi recente, anamnesi remota, esame fisico (con le tabelle dei movimenti), diagnosi/prognosi/piano. Una sola definizione dichiarativa in `src/lib/clinicalRecord/schema.ts` guida form, riepilogo per l'AI e conteggi
+  (aggiungere un campo lì lo fa comparire ovunque). Salvataggio: colonna `patients.clinical_record` (jsonb, migrazione `20261118000070`), letta solo per il paziente aperto (`src/hooks/usePatientRecord.ts`, salvataggio automatico).
+  Schermata: `src/components/patients/ClinicalRecordPage.tsx`, voce «Cartella clinica» nella sidebar e nella scheda paziente; l'anagrafica si inserisce anche alla creazione (`NewPatientForm`).
+  **All'AI arriva solo `clinicalRecordForModel`**: niente indirizzo, telefono, medico referente (campi `ai: false`), la data di nascita diventa l'età, nome e cognome non sono nella cartella. Il blocco `[SCHEDA CLINICA DEL PAZIENTE]`
+  entra in `useChat.ts` anche senza documenti; nel prompt si cita come «(scheda clinica)» in testo semplice, senza parentesi quadre (non è un file citabile: non toccare la pipeline delle citazioni).
+- **Nome nell'interfaccia:** «NeReDi» (login «NeReDi MSK», header, chat, schermate admin, `index.html`, nome dello ZIP di sessione `NeReDi_Session_…`). **«Medico» → «fisioterapista» fatto (18/11/2026):** ruolo interno `fisioterapista` (`profiles.role`, `wiki_articles.role`,
+  `useAuth`, `useWiki`, `seed-wiki.ts`), intestazioni `[DOCUMENTI NON LETTI, ESCLUSI DAL FISIOTERAPISTA]` e `[DATI VALIDATI DAL FISIOTERAPISTA …]`, commenti e test. Le **migrazioni già esistenti sono state modificate sul posto**
+  (default e vincolo del ruolo): è lecito solo perché il database di NeReDi è ancora vuoto e nessuna è stata applicata; dopo la prima applicazione le modifiche allo schema vanno in nuove migrazioni.
+  Restano volutamente «medico» il tipo di documento (`docType.tipo`, «documento medico» nell'estrazione PDF) e le voci cliniche della cartella («Medico referente», «richiesta medica»).
+- **Anteprima dell'interfaccia:** `preview/` contiene un Supabase finto in memoria (`mockSupabase.ts`) e la config `preview/vite.preview.config.ts` (`vite build -c preview/vite.preview.config.ts`
+  → `dist-preview/`, ignorata da Git). Serve solo a vedere le schermate con dati finti; non fa parte dell'app né dei test, non chiama servizi esterni.
 - **Prompt di sistema:** stessa struttura di DiDi (persona + prompt principale + appendice di binding). Il contenuto è il prompt NeReDi in
   `src/config/nerediPrompt.ts` (`NEREDI_PROMPT`); l'appendice è in `src/lib/ai/prompts.ts`. Non modificare il testo senza una decisione esplicita e senza aggiornare `prompts.test.ts`.
 - **Citazioni:** identiche a DiDi. Documenti caricati `[NomeFile.ext]`, passaggi della libreria `[TITOLO ARTICOLO]`, nessun numero di pagina; la pipeline è in
@@ -45,9 +61,9 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
 
 - **Test:** in questo ambiente 25 test falliscono in `src/App.isolamento.test.tsx` (19) e `src/hooks/useDocuments.test.ts` (6) **anche sulla baseline non modificata**
   (scaricamento da Drive/cache): non dipendono dall'adattamento a NeReDi. Gli altri 1182 passano; tipi e `lint:strict` passano.
-- **Riferimenti residui a DiDi** (da adattare quando servono, non ora): nome «DiDi» e testi «medico» nell'interfaccia e in `index.html`; `package.json` (nome pacchetto);
+- **Riferimenti residui a DiDi** (da adattare quando servono, non ora): il nome «DiDi» resta solo in qualche commento nel codice (nell'interfaccia è già «NeReDi»); `package.json` (nome pacchetto);
   prompt duplicati nelle Edge Function (`contextualize`, `process-pdf-chunk`) e in `src/lib/pdf/` (estrazione documenti, lessico medico generale); categorie di medicina generale in
-  `src/hooks/useWiki.ts`; intestazione `[DOCUMENTI NON LETTI, ESCLUSI DAL MEDICO]` (contratto tra `useChat.ts` e il prompt: cambiare in entrambi); `scripts/wiki-index/compat.ts`
+  `src/hooks/useWiki.ts`; `scripts/wiki-index/compat.ts`
   (punta al backend di DiDi) e `src/test/safety.test.ts` (URL di DiDi usati come bersagli del blocco di rete); `AI-ACT-CONTEXT.md` e `AI-ACT-REPORT.md` (analisi dell'AI Act fatta per DiDi, da riscrivere); in `docs/` i dettagli (ID progetto, date, misure) dei documenti ereditati.
 - Documenti di DiDi non più necessari (piani del refactoring, impatto su DiDi 2, `prompts.md`, `CLAUDE.legacy.md`) rimossi il 18/11/2026: restano nella storia Git (commit `857af35`). I documenti ereditati rimasti in `docs/` hanno un avviso in testa.
 
