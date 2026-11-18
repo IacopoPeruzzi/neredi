@@ -1,192 +1,25 @@
-# Wiki Medica: Indice Generale
+# Wiki NeReDi MSK: Indice Generale
 
-Benvenuti nella Wiki Medica del sistema DiDi. Questa risorsa è basata sulle ultime linee guida e sul testo di riferimento **CMDT 2026** (Current Medical Diagnosis and Treatment).
+Knowledge Base di NeReDi MSK (Clinical MSK Reasoning Assistant). Questo indice è solo di navigazione e non entra nell'indice RAG.
+
+Le linee operative per scrivere gli articoli sono in `docs/KB_OBSIDIAN.md`.
 
 ---
 
-## 📂 Categorie Principali
-
-### 🧠 Metodologia e Ragionamento Clinico
+## Metodologia e Ragionamento Clinico
 - [[diagnostic-reasoning]]
+- [[diagnostic-reasoning-strategies]]
 - [[cognitive-biases-diagnostic-reasoning]]
-- [[general-screening-guidelines]]
-- [[health-maintenance-v2]]
+- [[cognitive_bias]]
 
-### 🫀 Cardiologia e Malattie Vascolari
-- [[acute-coronary-syndrome]]
-- [[aortic-aneurysm]]
-- [[aortic-dissection]]
-- [[atrial-fibrillation]]
-- [[cardiac-arrhythmias]]
-- [[cardiogenic-shock]]
-- [[cardiomyopathy]]
-- [[cardiovascular-disease]]
-- [[chest-pain]]
-- [[coronary-artery-disease]]
-- [[dyslipidemia]]
-- [[heart-failure]]
-- [[hypertension]]
-- [[myocardial-infarction]]
-- [[pericarditis]]
-- [[peripheral-artery-disease]]
-- [[syncope]]
-- [[valvular-heart-disease]]
+## Condizioni muscoloscheletriche
+(da popolare: un articolo per condizione, vedi `docs/KB_OBSIDIAN.md`)
 
-### 🫁 Pneumologia
-- [[asthma]]
-- [[copd]]
-- [[cough]]
-- [[dyspnea]]
-- [[interstitial-lung-disease]]
-- [[lung-cancer]]
-- [[obstructive-sleep-apnea]]
-- [[pneumonia]]
-- [[sarcoidosis]]
-- [[tuberculosis]]
+## Test ortopedici e cluster
+(da popolare)
 
-### 🧪 Endocrinologia e Metabolismo
-- [[adrenal-insufficiency]]
-- [[cushing-syndrome]]
-- [[diabetes-insipidus]]
-- [[diabetes-mellitus]]
-- [[diabetic-ketoacidosis]]
-- [[electrolyte-disorders]]
-- [[hypercalcemia]]
-- [[hyperkalemia]]
-- [[hypernatremia]]
-- [[hyperprolactinemia]]
-- [[hyperthyroidism]]
-- [[hypocalcemia]]
-- [[hypokalemia]]
-- [[hypothyroidism]]
-- [[metabolic-acidosis]]
-- [[obesity]]
-- [[pcos]]
-- [[vitamin-d-deficiency]]
+## Dolore e neurofisiologia del dolore
+(da popolare)
 
-### 🩸 Ematologia e Oncologia
-- [[anemia]]
-- [[breast-cancer]]
-- [[cancer-overview]]
-- [[cervical-cancer]]
-- [[coagulation-disorders]]
-- [[colorectal-cancer]]
-- [[gallbladder-cancer]]
-- [[hepatocellular-carcinoma]]
-- [[lung-cancer]]
-- [[lymphoma]]
-- [[multiple-myeloma]]
-- [[ovarian-cancer]]
-- [[pancreatic-cancer]]
-- [[prostate-cancer]]
-- [[sickle-cell-disease]]
-- [[stomach-cancer]]
-
-### 🧪 Nefrologia e Urologia
-- [[acute-kidney-injury]]
-- [[benign-prostatic-hyperplasia]]
-- [[chronic-kidney-disease]]
-- [[glomerulonephritis]]
-- [[hematuria]]
-- [[nephrolithiasis]]
-- [[nephrotic-syndrome]]
-- [[urinary-incontinence]]
-- [[urinary-tract-infection]]
-
-### 🦠 Malattie Infettive
-- [[antimicrobial-therapy]]
-- [[bacterial-infections]]
-- [[chlamydial-infections]]
-- [[fever]]
-- [[hepatitis-b]]
-- [[hepatitis-c]]
-- [[herpes-simplex]]
-- [[herpes-zoster]]
-- [[hiv-infection]]
-- [[influenza]]
-- [[malaria]]
-- [[meningitis]]
-- [[sepsis]]
-- [[syphilis]]
-
-### 🧊 Gastroenterologia
-- [[abdominal-pain]]
-- [[ascites]]
-- [[celiac-disease]]
-- [[cirrhosis]]
-- [[diverticular-disease]]
-- [[dysphagia]]
-- [[gastroesophageal-reflux]]
-- [[gastrointestinal-bleeding]]
-- [[hemorrhoids]]
-- [[inflammatory-bowel-disease]]
-- [[intestinal-obstruction]]
-- [[irritable-bowel-syndrome]]
-- [[ischemic-colitis]]
-- [[jaundice]]
-- [[pancreatitis]]
-- [[peptic-ulcer-disease]]
-
-### 🦴 Reumatologia e Ortopedia
-- [[amyloidosis]]
-- [[antiphospholipid-syndrome]]
-- [[dermatomyositis-polymyositis]]
-- [[fibromyalgia]]
-- [[giant-cell-arteritis-pmr]]
-- [[gout-pseudogout]]
-- [[knee-pain]]
-- [[low-back-pain]]
-- [[osteoarthritis]]
-- [[osteoporosis]]
-- [[rheumatoid-arthritis]]
-- [[sle]]
-
-### 🧠 Neurologia e Psichiatria
-- [[anxiety-disorders]]
-- [[bipolar-disorder]]
-- [[dementia]]
-- [[depression]]
-- [[dizziness-vertigo]]
-- [[eating-disorders]]
-- [[fatigue]]
-- [[headache]]
-- [[migraine]]
-- [[multiple-sclerosis]]
-- [[myasthenia-gravis]]
-- [[parkinson-disease]]
-- [[schizophrenia]]
-- [[stroke-tia]]
-- [[substance-use-disorders]]
-- [[vitamin-b12-deficiency]]
-
-### ⚧ Medicina di Genere
-*(visibili anche al ruolo avvocato — rilevanti per responsabilità sanitaria da bias diagnostico/terapeutico)*
-- [[gender-medicine-5ws-rule]]
-- [[gender-bias-clinical-practice-interventions]]
-- [[gender-medicine-pharmacology]]
-- [[piano-nazionale-medicina-di-genere]]
-- [[gender-bias-cardiovascular-disease]]
-- [[gender-disparities-ischemic-heart-disease]]
-- [[gender-bias-diagnostic-delays-young-women]]
-- [[sex-gender-pharmacovigilance]]
-- [[gender-aware-mental-healthcare]]
-- [[cardiovascular-disease-transgender]]
-
-### 🩺 Altro
-- [[acne]]
-- [[allergic-rhinitis]]
-- [[anaphylaxis]]
-- [[contraception]]
-- [[dermatitis]]
-- [[ectopic-pregnancy]]
-- [[edema]]
-- [[endometriosis]]
-- [[erectile-dysfunction]]
-- [[genital-warts]]
-- [[hearing-loss]]
-- [[smoking-cessation]]
-- [[weight-loss]]
-
----
-
-**Nota**: Il contenuto è generato per scopi formativi e di supporto al ragionamento clinico. Non sostituisce il giudizio del medico specialista.
+## Red flags e yellow flags
+(da popolare)
