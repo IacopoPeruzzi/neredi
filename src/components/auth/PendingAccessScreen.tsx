@@ -6,11 +6,11 @@ import { ddsSerif } from "@/lib/utils/fonts";
 const COPY: Record<Exclude<AccessStatus, "checking" | "approved">, { title: string; body: string }> = {
   pending: {
     title: "Richiesta di accesso in attesa",
-    body: "Il tuo account è registrato, ma l'accesso a DiDi deve ancora essere approvato dall'amministrazione. Quando sarà approvato potrai entrare: ricontrolla tra poco.",
+    body: "Il tuo account è registrato, ma l'accesso a NeReDi deve ancora essere approvato dall'amministrazione. Quando sarà approvato potrai entrare: ricontrolla tra poco.",
   },
   rejected: {
     title: "Richiesta di accesso non approvata",
-    body: "L'accesso a DiDi non è stato approvato per questo account. Se pensi si tratti di un errore, contatta l'amministrazione.",
+    body: "L'accesso a NeReDi non è stato approvato per questo account. Se pensi si tratti di un errore, contatta l'amministrazione.",
   },
   error: {
     title: "Non riesco a verificare l'accesso",

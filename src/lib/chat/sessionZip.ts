@@ -127,7 +127,7 @@ export async function exportSessionZip(data: SessionExportData): Promise<Session
   zip.file("session_data.json", JSON.stringify(sessionData, null, 2));
 
   const content = await zip.generateAsync({ type: "blob" });
-  saveAs(content, `DiDi_Session_${Date.now()}.zip`);
+  saveAs(content, `NeReDi_Session_${Date.now()}.zip`);
   return { omitted };
 }
 

@@ -40,8 +40,7 @@ export function Header({
         <div className="w-8 h-8 rounded-[10px] bg-primary flex items-center justify-center text-white shrink-0">
           <Brain className="w-4 h-4" />
         </div>
-        <span className="text-[17px] font-semibold text-sidebar-foreground tracking-tight" style={ddsSerif}>DiDi</span>
-        <span className="text-[9px] font-bold tracking-wide bg-primary text-white px-2 py-0.5 rounded-full">CLOUD</span>
+        <span className="text-[17px] font-semibold text-sidebar-foreground tracking-tight" style={ddsSerif}>NeReDi</span>
       </button>
 
       <div className="flex-1 flex items-center px-5 gap-2.5 min-w-0">

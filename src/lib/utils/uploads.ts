@@ -41,7 +41,7 @@ export function documentRejectionReason(file: File): string | null {
   const ext = dot > 0 ? name.slice(dot) : "";
 
   if (OFFICE_EXTENSIONS.includes(ext)) {
-    return `I file Office non sono supportati: DiDi non ne legge il contenuto. Esporta "${file.name}" in PDF e ricaricalo.`;
+    return `I file Office non sono supportati: NeReDi non ne legge il contenuto. Esporta "${file.name}" in PDF e ricaricalo.`;
   }
   if (!ACCEPTED_DOCUMENT_EXTENSIONS.some((accepted) => name.endsWith(accepted))) {
     const quale = ext || "file senza estensione";

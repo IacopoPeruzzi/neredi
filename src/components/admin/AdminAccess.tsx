@@ -244,7 +244,7 @@ export default function AdminAccess({
         <section aria-label="Accesso aperto" role="status" className="p-4 rounded-xl border-2 border-destructive bg-destructive/10 space-y-2">
           <div className="text-sm font-bold text-destructive">ACCESSO APERTO A TUTTI</div>
           <p className="text-xs text-foreground">
-            Chiunque acceda con un account Google (email confermata) può usare DiDi, l'AI e il Drive. Restano fuori solo gli utenti rifiutati.{" "}
+            Chiunque acceda con un account Google (email confermata) può usare NeReDi, l'AI e il Drive. Restano fuori solo gli utenti rifiutati.{" "}
             {settings.open_until ? `Si chiude da solo il ${fmt(settings.open_until)}.` : "È aperto a tempo indeterminato: resta così finché non lo chiudi tu."}
           </p>
           <button disabled={busy !== null} onClick={() => void changeOpen({ open: false })} className={`${btn} bg-primary text-primary-foreground`}>Chiudi ora</button>
@@ -313,7 +313,7 @@ export default function AdminAccess({
           dialog={{
             title: confirmOpen === "24h" ? "Aprire l'accesso per 24 ore?" : "Aprire l'accesso a tempo indeterminato?",
             message:
-              "Chiunque abbia un account Google (con email confermata) potrà entrare e usare DiDi, l'AI (crediti Lovable) e il Drive, anche senza la tua approvazione. Gli utenti rifiutati restano fuori. " +
+              "Chiunque abbia un account Google (con email confermata) potrà entrare e usare NeReDi, l'AI (crediti Lovable) e il Drive, anche senza la tua approvazione. Gli utenti rifiutati restano fuori. " +
               (confirmOpen === "24h" ? "Si chiude da solo dopo 24 ore; puoi chiuderlo prima." : "Resta aperto finché non lo chiudi tu."),
             confirmLabel: confirmOpen === "24h" ? "Apri per 24 ore" : "Apri a tempo indeterminato",
             persistent: true,
@@ -327,7 +327,7 @@ export default function AdminAccess({
         <ConfirmDialogComponent
           dialog={{
             title: "Revocare l'accesso?",
-            message: `${confirmRevoke.email} tornerà «in attesa» e non potrà più usare DiDi finché non lo riapprovi. I suoi dati non vengono toccati.`,
+            message: `${confirmRevoke.email} tornerà «in attesa» e non potrà più usare NeReDi finché non lo riapprovi. I suoi dati non vengono toccati.`,
             confirmLabel: "Revoca",
             onConfirm: () => void act("revoke", confirmRevoke),
           }}

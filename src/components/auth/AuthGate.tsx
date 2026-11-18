@@ -37,10 +37,10 @@ export function AuthGate({ auth }: { auth: ReturnType<typeof useAuth> }) {
             <Brain className="w-5 h-5 text-white" />
           </div>
           <h1 className="text-white text-[2.75rem] font-semibold leading-[1.1] mb-4" style={ddsSerif}>
-            DiDi <em className="font-normal text-white/60">Cloud</em>
+            NeReDi <em className="font-normal text-white/60">MSK</em>
           </h1>
           <p className="text-white/50 text-[15px] leading-relaxed max-w-[300px]">
-            Diagnostic Dialogue — Clinical Reasoning Partner
+            Clinical MSK Reasoning — partner dialogico per fisioterapisti
           </p>
         </div>
       </div>
@@ -53,9 +53,9 @@ export function AuthGate({ auth }: { auth: ReturnType<typeof useAuth> }) {
               <Brain className="w-6 h-6 text-primary" />
             </div>
             <h1 className="text-[20px] font-semibold text-foreground" style={ddsSerif}>
-              DiDi Cloud
+              NeReDi MSK
             </h1>
-            <p className="text-[13px] text-muted-foreground mt-1">Diagnostic Dialogue — Clinical Reasoning Partner</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Clinical MSK Reasoning — partner dialogico per fisioterapisti</p>
           </div>
 
           <div className="space-y-5">

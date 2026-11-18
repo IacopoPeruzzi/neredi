@@ -146,7 +146,7 @@ export default function AdminPage({ onBack, supabaseUrl, accessTimeoutMs, access
           </div>
           <div>
             <h2 className="text-sm font-bold tracking-tight text-foreground" style={ddsSerif}>Pannello Amministrazione</h2>
-            <p className="text-xs text-muted-foreground">Statistiche e monitoraggio utenti DiDi</p>
+            <p className="text-xs text-muted-foreground">Statistiche e monitoraggio utenti NeReDi</p>
           </div>
         </div>
         <button

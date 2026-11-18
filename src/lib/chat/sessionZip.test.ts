@@ -31,7 +31,7 @@ const data: SessionExportData = {
 describe("exportSessionZip / importSessionZip", () => {
   it("round-trip: messaggi, documenti, feedback e file originali tornano uguali", async () => {
     await exportSessionZip(data);
-    expect(saved.name).toMatch(/^DiDi_Session_\d+\.zip$/);
+    expect(saved.name).toMatch(/^NeReDi_Session_\d+\.zip$/);
 
     const file = new File([saved.blob!], saved.name);
     const r = await importSessionZip(file);
