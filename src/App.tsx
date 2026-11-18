@@ -1,5 +1,5 @@
 import { SUPABASE_URL } from "@/integrations/supabase/external";
-// DiDi Next — App shell con phase-state router.
+// NeReDi — App shell con phase-state router.
 // Fasi: "upload" (carica documenti) | "validation" (analisi + validazione parametri) | "reasoning" (chat AI).
 // Hook puliti chiamano Supabase direttamente — nessuno shim Firestore.
 //
@@ -37,6 +37,9 @@ import { Header } from "@/components/shell/Header";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { PatientsHome } from "@/components/patients/PatientsHome";
 import { NewPatientForm } from "@/components/patients/NewPatientForm";
+import { ClinicalRecordPage } from "@/components/patients/ClinicalRecordPage";
+import { usePatientRecord } from "@/hooks/usePatientRecord";
+import { clinicalRecordForModel } from "@/lib/clinicalRecord/schema";
 import { UploadPhase } from "@/components/documents/UploadPhase";
 import { SettingsModal } from "@/components/settings/SettingsModal";
 import { LibraryModal } from "@/components/library/LibraryModal";
@@ -70,6 +73,8 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
   const profile = useProfile(auth.user, auth.patchUser);
   const patientsAndSessions = usePatientsAndSessions(auth.user?.id || null);
   const documents = useDocuments(auth.user?.id || null);
+  // Cartella clinica del paziente aperto: si legge all'apertura (serve anche alla chat) e si salva da sola.
+  const patientRecord = usePatientRecord(auth.user?.id || null, patientsAndSessions.currentPatientDbId);
   const wiki = useWiki(auth.user?.role || null);
   const settings = useSettings();
   // Gestore delle risposte AI "orfane" (la sessione di origine non è più quella aperta): assegnato più sotto.
@@ -90,6 +95,7 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
     {
       name: patientsAndSessions.patientName,
       code: patientsAndSessions.patients.find((p) => p.id === patientsAndSessions.currentPatientDbId)?.anonymizer_patient_id,
+      clinicalRecord: clinicalRecordForModel(patientRecord.record),
     },
   );
   const ui = useUI();
@@ -98,6 +104,13 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
   const [showAdmin, setShowAdmin] = useState(false);
   // Paziente la cui scheda info è aperta (modale). null = nessuna scheda aperta.
   const [infoPatient, setInfoPatient] = useState<Patient | null>(null);
+  // Paziente di cui è aperta la schermata «Cartella clinica» (null = nessuna). Visibile solo finché è anche il paziente corrente.
+  const [recordFor, setRecordFor] = useState<string | null>(null);
+  const currentPatientIdForRecord = patientsAndSessions.currentPatientDbId;
+  useEffect(() => {
+    if (!currentPatientIdForRecord) setRecordFor(null);
+  }, [currentPatientIdForRecord]);
+  const showRecord = recordFor !== null && recordFor === currentPatientIdForRecord;
   // Dialog conflitto file (duplicato reale per-paziente): null = chiuso.
   const [fileConflict, setFileConflict] = useState<FileConflictDialogState | null>(null);
   // Larghezza (px) del pannello documento laterale in chat — trascinabile a mano.
@@ -219,7 +232,7 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
   const handleConflictCopy = useCallback(async () => {
     const text = chat.messages
       .filter((m) => m.kind !== "system-note")
-      .map((m) => `${m.role === "user" ? "Tu" : "DiDi"}: ${m.text}`)
+      .map((m) => `${m.role === "user" ? "Tu" : "NeReDi"}: ${m.text}`)
       .join("\n\n");
     try {
       await navigator.clipboard.writeText(text);
@@ -363,7 +376,7 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
       if (!sid || results.length === 0) return;
       void writeQueue
         .enqueue(sid, () =>
-          // keepValidated: le correzioni già validate dal medico non vengono mai sostituite da un risultato in ritardo.
+          // keepValidated: le correzioni già validate dal fisioterapista non vengono mai sostituite da un risultato in ritardo.
           patientsAndSessions.updateSessionColumn(sid, "documents_data", (current) => mergeAnalyses(current, results, true)),
         )
         .then((ok) => {
@@ -642,7 +655,12 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
           currentPatientDbId={patientsAndSessions.currentPatientDbId}
           patientLabel={patientsAndSessions.patientName}
           phase={phase}
-          onPhaseChange={setPhase}
+          onPhaseChange={(p) => {
+            setRecordFor(null);
+            setPhase(p);
+          }}
+          recordOpen={showRecord}
+          onShowRecord={() => setRecordFor(patientsAndSessions.currentPatientDbId)}
           canGoToPhase={(p) => {
             // puoi tornare alle fasi completate
             if (p === "upload") return true;
@@ -667,13 +685,24 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
           <div
             className={cn(
               "flex-1 overflow-y-auto px-9 py-8 [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-thumb]:rounded-full",
-              (phase === "reasoning" || showNewPatientForm) && "overflow-hidden p-0 flex flex-col min-h-0",
+              (phase === "reasoning" || showNewPatientForm || showRecord) && "overflow-hidden p-0 flex flex-col min-h-0",
             )}
           >
             {showNewPatientForm ? (
               <NewPatientForm
                 onSubmit={createPatientAndStart}
                 onCancel={() => setShowNewPatientForm(false)}
+              />
+            ) : showRecord ? (
+              <ClinicalRecordPage
+                patientName={patientsAndSessions.patientName}
+                record={patientRecord.record}
+                status={patientRecord.status}
+                loaded={patientRecord.loaded}
+                onField={patientRecord.setField}
+                onAddRow={patientRecord.addRow}
+                onUpdateRow={patientRecord.updateRow}
+                onRemoveRow={patientRecord.removeRow}
               />
             ) : view === "patients" || !patientsAndSessions.currentPatientDbId ? (
               <PatientsHome
@@ -711,6 +740,7 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
                     onAddFile={addDocumentFile}
                     onRemoveFile={documents.removeFile}
                     onStartSensing={startSensing}
+                    onStartChat={startChat}
                     isUploading={documents.isUploading}
                     uploadProgress={documents.uploadProgress}
                   />
@@ -791,7 +821,7 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
       <footer className="flex items-start gap-2 px-[18px] py-2.5 border-t border-border bg-secondary/40 text-muted-foreground/70 text-[11px] leading-normal [&_strong]:text-muted-foreground">
         <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-px" />
         <p>
-          <strong>Progetto di ricerca.</strong> DiDi è uno strumento sperimentale di supporto al
+          <strong>Progetto di ricerca.</strong> NeReDi è uno strumento sperimentale di supporto al
           ragionamento e non sostituisce il giudizio del professionista. I contenuti inseriti
           (inclusi eventuali dati personali e particolari, es. dati relativi alla salute) vengono
           trasmessi ed elaborati dai modelli di intelligenza artificiale Gemini di Google.
@@ -873,6 +903,12 @@ function Workspace({ auth }: { auth: ReturnType<typeof useAuth> }) {
             const p = infoPatient;
             setInfoPatient(null);
             selectPatient(p);
+          }}
+          onOpenRecord={async () => {
+            const p = infoPatient;
+            setInfoPatient(null);
+            await selectPatient(p);
+            setRecordFor(p.id);
           }}
           onAddDocuments={() => addDocumentsToPatient(infoPatient)}
           onUpdateId={async (patientId, newId) => {

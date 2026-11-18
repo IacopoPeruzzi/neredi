@@ -45,11 +45,12 @@ export function useChat(
     getSession: () => { id: string | null; epoch: number };
     onOrphanReply?: (origin: { id: string; epoch: number }, reply: Message) => void;
   },
-  // Nome del paziente scritto dal medico e suo ID: nel testo inviato all'AI il nome diventa «[PAZIENTE_<ID>]» (src/lib/privacy/patientName.ts).
-  patient?: { name?: string | null; code?: string | null },
+  // Nome del paziente scritto dal fisioterapista e suo ID: nel testo inviato all'AI il nome diventa «[PAZIENTE_<ID>]» (src/lib/privacy/patientName.ts).
+  // `clinicalRecord`: riepilogo della cartella clinica SENZA identificativi (clinicalRecordForModel); null/assente = cartella vuota.
+  patient?: { name?: string | null; code?: string | null; clinicalRecord?: string | null },
 ) {
   // D2/T6.1: nel ragionamento entrano SOLO i documenti validati; uno appena aggiunto (o rimesso in revisione) resta fuori, anche dai
-  // passaggi del RAG, finché non lo si valida. I documenti esclusi dal medico portano solo la sua nota.
+  // passaggi del RAG, finché non lo si valida. I documenti esclusi dal fisioterapista portano solo la sua nota.
   const documentsData = useMemo(() => eligibleDocuments(allDocumentsData), [allDocumentsData]);
   const notEligibleIds = useMemo(() => new Set(allDocumentsData.filter((d) => !isEligible(d)).map((d) => d.fileId)), [allDocumentsData]);
   const sessionOptsRef = useRef(sessionOpts);
@@ -251,7 +252,7 @@ export function useChat(
         //   quindi ri-mandare 4000 char per documento ad ogni turno è spreco di token/egress.
         //   Il RAG stesso viene indicizzato SOLO alla validazione del documento
         //   (App.tsx handleToggleValidation), su un testo che fonde il testo grezzo con
-        //   i parametri corretti dal medico — quindi non è "testo grezzo non rivisto"
+        //   i parametri corretti dal fisioterapista — quindi non è "testo grezzo non rivisto"
         //   ma coerente coi dati sopra, non un residuo dell'estrazione automatica.
         if (documentsData.length > 0) {
           // Documenti caricati A CONVERSAZIONE IN CORSO: fileId presenti ora ma non nei turni
@@ -313,7 +314,11 @@ export function useChat(
           contents.unshift({ role: "user" as const, parts });
         }
 
-        // Documenti che il medico ha scelto di NON usare (illeggibili): il modello ne conosce l'esistenza e la nota, non il contenuto.
+        // Scheda clinica del paziente (cartella compilata dal fisioterapista): sempre nel contesto se compilata, anche senza documenti.
+        const recordText = identityRef.current?.clinicalRecord;
+        if (recordText) contents.unshift({ role: "user" as const, parts: [{ text: recordText }] });
+
+        // Documenti che il fisioterapista ha scelto di NON usare (illeggibili): il modello ne conosce l'esistenza e la nota, non il contenuto.
         const notes = exclusionNotes(allDocumentsData);
         if (notes.length > 0) {
           contents.unshift({
@@ -321,8 +326,8 @@ export function useChat(
             parts: [
               {
                 text:
-                  `[DOCUMENTI NON LETTI, ESCLUSI DAL MEDICO]: i documenti seguenti NON sono stati letti e il loro contenuto non è disponibile. ` +
-                  `Annotazioni del medico (non verificate sul documento):\n` +
+                  `[DOCUMENTI NON LETTI, ESCLUSI DAL FISIOTERAPISTA]: i documenti seguenti NON sono stati letti e il loro contenuto non è disponibile. ` +
+                  `Annotazioni del fisioterapista (non verificate sul documento):\n` +
                   notes.map((n) => `- ${n.fileName}: ${n.note}`).join("\n"),
               },
             ],
@@ -406,7 +411,7 @@ export function useChat(
             .filter((p) => !p.thought)
             .map((p) => p.text || "")
             .join("");
-          const rawText = nameMask ? nameMask.unmask(modelText) : modelText; // il medico non vede mai il segnaposto
+          const rawText = nameMask ? nameMask.unmask(modelText) : modelText; // il fisioterapista non vede mai il segnaposto
           const finishReason: string = data.candidates?.[0]?.finishReason || "";
           if (finishReason && finishReason !== "STOP") {
             // Diagnostica troncamenti lato modello (es. MAX_TOKENS, SAFETY).

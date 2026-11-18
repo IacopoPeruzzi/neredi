@@ -212,7 +212,7 @@ export function usePatientsAndSessions(userId: string | null) {
   // Crea nuovo paziente. `patientCode` opzionale: se fornito è l'ID/codice paziente
   // mostrato (anonymizer_patient_id); altrimenti se ne genera uno (PZ-XXXXXXXX).
   const createPatient = useCallback(
-    async (name: string, patientCode?: string, firstName?: string, lastName?: string) => {
+    async (name: string, patientCode?: string, firstName?: string, lastName?: string, anagrafica?: Record<string, string>) => {
       if (!userId) return null;
       const id = generateId();
       const anonId = patientCode?.trim() || `PZ-${id.slice(0, 8).toUpperCase()}`;
@@ -223,6 +223,10 @@ export function usePatientsAndSessions(userId: string | null) {
         first_name: firstName || name.split(" ")[0] || "Paziente",
         last_name: lastName || name.split(" ").slice(1).join(" ") || "Nuovo",
         anonymizer_patient_id: anonId,
+        // Cartella clinica: solo se c'è almeno un dato anagrafico (così senza dati non si dipende dalla colonna). Data di compilazione automatica.
+        ...(anagrafica && Object.values(anagrafica).some((v) => v.trim())
+          ? { clinical_record: { version: 1, fields: { anagrafica: { ...anagrafica, dataCompilazione: new Date().toISOString().slice(0, 10) } }, tables: {} } }
+          : {}),
       });
       if (error) {
         console.warn("Create patient failed:", error);

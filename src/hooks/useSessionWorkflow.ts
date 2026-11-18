@@ -56,11 +56,14 @@ export function useSessionWorkflow(ctx: SessionWorkflowCtx) {
     lateDeliveredRef, writeQueue, sessionSync, saveQueued, flushCurrent, createSiblingSession,
   } = ctx;
   const startChat = useCallback(() => {
-    // Primo messaggio SEMPRE di DiDi quando si entra in chat senza cronologia
-    // (copiato dal progetto originale).
+    // Primo messaggio SEMPRE di NeReDi quando si entra in chat senza cronologia (Fase 0 del prompt).
     if (chat.messages.length === 0) {
+      const hasDocs = eligibleDocuments(documents.documentsData).length > 0;
       const welcome =
-        "Salve. Sono DiDi, il tuo partner diagnostico. Ho analizzato i documenti e generato le schede di sintesi. Qual è la tua ipotesi diagnostica o come posso aiutarti nel ragionamento?";
+        "Salve. Sono NeReDi, un partner dialogico critico: ti aiuto ad affinare la diagnosi differenziale muscoloscheletrica e a intercettare i bias cognitivi. Il focus è l'inquadramento diagnostico e il ragionamento clinico, non la prescrizione di test o trattamenti. " +
+        (hasDocs
+          ? "Ho a disposizione i documenti validati del paziente: presentami il caso, con anamnesi, meccanismo lesivo e presentazione clinica."
+          : "Presentami il caso, con anamnesi, meccanismo lesivo e presentazione clinica; potrai aggiungere referti e imaging in qualsiasi momento.");
       chat.setMessages([{ role: "model", text: welcome }]);
       chat.seedSeenDocs(eligibleDocuments(documents.documentsData).map((d) => d.fileId));
     }
@@ -272,8 +275,8 @@ export function useSessionWorkflow(ctx: SessionWorkflowCtx) {
   const goToNewPatient = useCallback(() => leaveToHome(true), [leaveToHome]);
 
   const createPatientAndStart = useCallback(
-    async (name: string, code: string) => {
-      const id = await patientsAndSessions.createPatient(name, code || undefined);
+    async (name: string, code: string, anagrafica: Record<string, string> = {}) => {
+      const id = await patientsAndSessions.createPatient(name, code || undefined, undefined, undefined, anagrafica);
       if (!id) {
         ui.addToast("Errore nella creazione del paziente", "error");
         return false;

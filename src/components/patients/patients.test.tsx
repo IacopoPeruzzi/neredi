@@ -117,7 +117,7 @@ describe("NewPatientForm", () => {
     await user.type(screen.getByPlaceholderText("Mario Rossi"), "  Anna Verdi ");
     await user.type(screen.getByPlaceholderText("es. PAZ-2026-0042"), " PZ-9 ");
     await user.click(go);
-    expect(onSubmit).toHaveBeenCalledWith("Anna Verdi", "PZ-9");
+    expect(onSubmit).toHaveBeenCalledWith("Anna Verdi", "PZ-9", {});
     expect(screen.getByRole("button", { name: "Creazione…" })).toBeDisabled();
   });
 
@@ -126,8 +126,20 @@ describe("NewPatientForm", () => {
     render(<NewPatientForm onSubmit={onSubmit} onCancel={vi.fn()} />);
     const user = userEvent.setup();
     await user.type(screen.getByPlaceholderText("Mario Rossi"), "Anna{Enter}");
-    expect(onSubmit).toHaveBeenCalledWith("Anna", "");
+    expect(onSubmit).toHaveBeenCalledWith("Anna", "", {});
     expect(await screen.findByRole("button", { name: /Continua/ })).toBeEnabled();
+  });
+
+  it("anagrafica: i dati facoltativi arrivano a onSubmit; i contatti sono marcati «non inviato all'AI»", async () => {
+    const onSubmit = vi.fn(async () => true);
+    render(<NewPatientForm onSubmit={onSubmit} onCancel={vi.fn()} />);
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText("Mario Rossi"), "Anna Verdi");
+    await user.type(screen.getByLabelText("Occupazione"), "idraulica");
+    await user.type(screen.getByLabelText(/Telefono/), "333");
+    expect(screen.getAllByText(/non inviato all'AI/).length).toBe(3);
+    await user.click(screen.getByRole("button", { name: /Continua/ }));
+    expect(onSubmit).toHaveBeenCalledWith("Anna Verdi", "", { occupazione: "idraulica", telefono: "333" });
   });
 
   it("annulla", async () => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, FileUp, MessageSquare, Check, RefreshCw } from "lucide-react";
+import { X, FileUp, MessageSquare, Check, RefreshCw, ClipboardList } from "lucide-react";
 import { SESSION_LIST_LIMIT, type Patient, type SessionListItem } from "@/hooks/usePatientsAndSessions";
 import { ddsSerif, ddsMono } from "@/lib/utils/fonts";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
@@ -65,6 +65,7 @@ export function PatientInfoModal({
   onOpenSession,
   onClose,
   onOpenChat,
+  onOpenRecord,
   onAddDocuments,
   onUpdateId,
 }: {
@@ -76,6 +77,8 @@ export function PatientInfoModal({
   onOpenSession?: (sessionId: string) => void;
   onClose: () => void;
   onOpenChat: () => void;
+  /** Apre la cartella clinica del paziente (la schermata dedicata). */
+  onOpenRecord?: () => void;
   onAddDocuments: () => void;
   onUpdateId: (patientId: string, newId: string) => Promise<void>;
 }) {
@@ -161,6 +164,11 @@ export function PatientInfoModal({
           {onOpenSession && <SessionList sessions={sessions} currentSessionId={currentSessionId} onOpen={onOpenSession} />}
         </div>
         <div className="px-6 py-3.5 border-t border-border bg-secondary/40 flex justify-end gap-2">
+          {onOpenRecord && (
+            <button className={btnOutMd} onClick={onOpenRecord}>
+              <ClipboardList className="w-4 h-4" /> Cartella clinica
+            </button>
+          )}
           <button className={btnOutMd} onClick={onAddDocuments}>
             <FileUp className="w-4 h-4" /> Aggiungi documenti
           </button>

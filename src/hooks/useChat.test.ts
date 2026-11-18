@@ -107,6 +107,21 @@ describe("useChat.sendMessage", () => {
     expect(result.current.messages[1].text).toContain("(citation:Lungo.pdf#75)");
   });
 
+  it("scheda clinica: entra nel contesto anche SENZA documenti; senza scheda non compare", async () => {
+    const ai = vi.fn((_body?: any) => geminiResponse("ok"));
+    mockFetch({ "rag-search": () => ({ chunks: [] }), "ai-proxy": ai });
+    const scheda = "[SCHEDA CLINICA DEL PAZIENTE] (…)\n## Anamnesi recente\nFattori aggravanti: lavori sopra la testa";
+    const { result } = renderHook(() => useChat("gemini-test", [], [], [], "paz-1", undefined, { name: null, code: null, clinicalRecord: scheda }));
+    await act(() => result.current.sendMessage("Da dove parto?"));
+    expect(sentTexts(ai.mock.calls[0][0]).join("\n")).toContain("Fattori aggravanti: lavori sopra la testa");
+
+    const ai2 = vi.fn((_body?: any) => geminiResponse("ok"));
+    mockFetch({ "rag-search": () => ({ chunks: [] }), "ai-proxy": ai2 });
+    const senza = renderHook(() => useChat("gemini-test", [], [], [], "paz-1", undefined, { name: null, code: null, clinicalRecord: null }));
+    await act(() => senza.result.current.sendMessage("Da dove parto?"));
+    expect(sentTexts(ai2.mock.calls[0][0]).join("\n")).not.toContain("SCHEDA CLINICA");
+  });
+
   it("Fase 6b: i chunk della wiki entrano come blocco separato DOPO i documenti del paziente, con l'articolo tra parentesi", async () => {
     const ai = vi.fn((_body?: any) => geminiResponse("ok"));
     const rag = vi.fn((_body?: any) => ({
@@ -387,7 +402,7 @@ describe("useChat — idoneità dei documenti (D2/T6.1)", () => {
     expect(payload.map((d: any) => [d.fileName, d.aggiuntoInConversazione])).toEqual([["A.pdf", undefined], ["B.pdf", true]]);
   });
 
-  it("documento escluso dal medico: il contenuto non entra, la sua nota sì (come annotazione non verificata)", async () => {
+  it("documento escluso dal fisioterapista: il contenuto non entra, la sua nota sì (come annotazione non verificata)", async () => {
     const ai = vi.fn((_body?: any) => geminiResponse("ok"));
     mockFetch({ "rag-search": () => ragChunks(), "ai-proxy": ai });
     const { result } = setup({
@@ -395,7 +410,7 @@ describe("useChat — idoneità dei documenti (D2/T6.1)", () => {
     });
     await act(() => result.current.sendMessage("?"));
     const texts = sentTexts(ai.mock.calls[0][0]);
-    const note = texts.find((t) => t.startsWith("[DOCUMENTI NON LETTI, ESCLUSI DAL MEDICO]"))!;
+    const note = texts.find((t) => t.startsWith("[DOCUMENTI NON LETTI, ESCLUSI DAL FISIOTERAPISTA]"))!;
     expect(note).toContain("Rotto.pdf: Hb 9,8 sull'originale");
     expect(note).toContain("non verificate");
     expect(texts.find((t) => t.startsWith("[SINTESI"))).not.toContain("Rotto.pdf");
@@ -854,7 +869,7 @@ describe("useChat — nome del paziente mai inviato all'AI", () => {
     expect(rag.mock.calls[0][0].query).toBe("Cosa ne pensi di [PAZIENTE_PZ-001]?");
 
     const [u1, m1] = result.current.messages;
-    expect(u1.text).toBe("Cosa ne pensi di Mario Rossi?"); // il medico vede quello che ha scritto
+    expect(u1.text).toBe("Cosa ne pensi di Mario Rossi?"); // il fisioterapista vede quello che ha scritto
     expect(m1.text).toContain("Per Mario Rossi vedi");
     expect(m1.text).not.toContain("PAZIENTE");
   });
@@ -914,7 +929,7 @@ describe("useChat — nome del paziente mai inviato all'AI", () => {
     mockFetch({ "rag-search": rag, "ai-proxy": ai });
     const { result } = setupNamed("Mario Rossi", [doc("Rossi Mario referto.pdf")]);
     await act(() => result.current.sendMessage("Hb?"));
-    expect(result.current.messages[1].text).toContain("(citation:Rossi%20Mario%20referto.pdf#3)"); // il medico vede il file vero
+    expect(result.current.messages[1].text).toContain("(citation:Rossi%20Mario%20referto.pdf#3)"); // il fisioterapista vede il file vero
     await act(() => result.current.sendMessage("E poi?"));
     expect(decodeURIComponent(everything(ai))).not.toMatch(/Mario|Rossi/);
   });
@@ -998,7 +1013,7 @@ describe("useChat — nome del paziente mai inviato all'AI", () => {
       sending = result.current.sendMessage("Mario Rossi ha anemia?");
       await waitFor(() => expect(reading).toBe(true));
     });
-    who = { name: "Giulia Verdi", code: "PZ-002" }; // il medico apre un'altra paziente mentre il nome del file si sta leggendo
+    who = { name: "Giulia Verdi", code: "PZ-002" }; // il fisioterapista apre un'altra paziente mentre il nome del file si sta leggendo
     rerender();
     await act(async () => {
       release();

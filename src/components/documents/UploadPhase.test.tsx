@@ -80,4 +80,17 @@ describe("UploadPhase", () => {
     setup();
     expect(screen.queryByRole("button", { name: /Avvia analisi/ })).not.toBeInTheDocument();
   });
+
+  it("documenti facoltativi: «Prosegui senza documenti» apre la chat quando non ce ne sono di analizzati", async () => {
+    const onStartChat = vi.fn();
+    const { user } = setup({ onStartChat });
+    await user.click(screen.getByRole("button", { name: /Prosegui senza documenti/ }));
+    expect(onStartChat).toHaveBeenCalledTimes(1);
+  });
+
+  it("«Prosegui senza documenti» non compare se c'è già un documento analizzato né durante il caricamento", () => {
+    const onStartChat = vi.fn();
+    setup({ onStartChat, documentsData: [{ fileId: "a", fileName: "a.pdf", summary: "", data: [], isValidated: false }] });
+    expect(screen.queryByRole("button", { name: /Prosegui senza documenti/ })).not.toBeInTheDocument();
+  });
 });

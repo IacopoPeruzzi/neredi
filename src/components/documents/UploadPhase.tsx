@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { FileUp, FileText, Trash2, Loader2, Sparkles, Check, Info } from "lucide-react";
+import { FileUp, FileText, Trash2, Loader2, Sparkles, Check, Info, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { ACCEPTED_DOCUMENT_ACCEPT_ATTR } from "@/lib/utils/uploads";
 import type { FileData, DocumentAnalysis } from "@/types";
@@ -12,6 +12,7 @@ export function UploadPhase({
   onAddFile,
   onRemoveFile,
   onStartSensing,
+  onStartChat,
   isUploading,
   uploadProgress,
 }: {
@@ -21,6 +22,8 @@ export function UploadPhase({
   onAddFile: (file: File) => Promise<FileData | null>;
   onRemoveFile: (id: string) => void;
   onStartSensing: (explicitFiles?: FileData[]) => void;
+  /** I documenti sono facoltativi: «Prosegui senza documenti» apre la chat sul caso (solo se non ce ne sono di analizzati). */
+  onStartChat?: () => void;
   isUploading: boolean;
   uploadProgress: string;
 }) {
@@ -41,7 +44,7 @@ export function UploadPhase({
         {patientName || "Nuova Sessione"}
       </h1>
       <p className="text-[14px] text-muted-foreground mb-6">
-        Carica i documenti clinici del paziente (PDF, referti, esami).
+        Carica i documenti clinici del paziente (PDF, referti, esami). Sono facoltativi: puoi anche passare direttamente alla chat e presentare il caso a voce.
       </p>
 
       {/* Drop zone */}
@@ -182,6 +185,16 @@ export function UploadPhase({
               : `Hai già ${documentsData.length} documenti analizzati in questa sessione.`}
           </span>
         </div>
+      )}
+      {onStartChat && documentsData.length === 0 && (
+        <button
+          type="button"
+          onClick={onStartChat}
+          disabled={isUploading}
+          className="w-full mt-5 flex items-center justify-center gap-2 py-3 border border-border bg-card text-foreground rounded-xl text-[14px] font-medium hover:bg-secondary/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <MessageSquare className="w-4 h-4" /> Prosegui senza documenti
+        </button>
       )}
     </div>
   );

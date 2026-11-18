@@ -124,6 +124,18 @@ describe("CRUD", () => {
     expect(id).toBeNull();
   });
 
+  it("createPatient: con dati anagrafici salva la cartella clinica (data di compilazione automatica); senza dati la colonna non c'è", async () => {
+    const { result } = await mounted();
+    await act(async () => void (await result.current.createPatient("Anna Verdi", undefined, undefined, undefined, { occupazione: "idraulica", telefono: " " })));
+    const rec = (writes()[0].payload as { clinical_record: { version: number; fields: { anagrafica: Record<string, string> } } }).clinical_record;
+    expect(rec.version).toBe(1);
+    expect(rec.fields.anagrafica).toMatchObject({ occupazione: "idraulica" });
+    expect(rec.fields.anagrafica.dataCompilazione).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    await act(async () => void (await result.current.createPatient("Solo Nome", undefined, undefined, undefined, { occupazione: "  " })));
+    expect(writes()[1].payload).not.toHaveProperty("clinical_record");
+  });
+
   it("createSession apre la sessione e il paziente", async () => {
     const { result } = await mounted();
     let id: string | null = null;

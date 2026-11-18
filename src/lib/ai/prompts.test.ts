@@ -60,12 +60,12 @@ describe("buildSystemPrompt (prompt NeReDi MSK)", () => {
   });
 
   it("T6.5: le annotazioni del fisioterapista sui documenti esclusi sono dichiarazioni non verificate", () => {
-    expect(p).toContain("[DOCUMENTI NON LETTI, ESCLUSI DAL MEDICO] sono dichiarazioni del fisioterapista non verificate");
+    expect(p).toContain("[DOCUMENTI NON LETTI, ESCLUSI DAL FISIOTERAPISTA] sono dichiarazioni del fisioterapista non verificate");
   });
 
   it("T6.5: il blocco che useChat invia per i documenti esclusi porta la stessa intestazione citata nel prompt", async () => {
     const chat = await import("node:fs").then((fs) => fs.readFileSync("src/hooks/useChat.ts", "utf8"));
-    expect(chat).toContain("[DOCUMENTI NON LETTI, ESCLUSI DAL MEDICO]");
+    expect(chat).toContain("[DOCUMENTI NON LETTI, ESCLUSI DAL FISIOTERAPISTA]");
   });
 
   it("NeReDi: fasi 0-6, ruoli, stile breve e citazione [Fonte] (senza pagine)", () => {
@@ -82,5 +82,10 @@ describe("buildSystemPrompt (prompt NeReDi MSK)", () => {
   it("senza documenti lo dice esplicitamente", () => {
     const empty = buildSystemPrompt({ documentsData: [] });
     expect(empty).toContain("Nessun documento caricato.");
+  });
+
+  it("la scheda clinica è nel binding: dati dichiarati, citata come «(scheda clinica)» senza parentesi quadre", () => {
+    expect(p).toContain("[SCHEDA CLINICA DEL PAZIENTE]");
+    expect(p).toMatch(/«\(scheda clinica\)» in testo semplice, SENZA parentesi quadre/);
   });
 });

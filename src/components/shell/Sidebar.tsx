@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   MessageSquare,
   Check,
+  ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import type { User } from "@/types";
@@ -39,6 +40,8 @@ export function Sidebar({
   patientLabel,
   phase,
   onPhaseChange,
+  recordOpen = false,
+  onShowRecord,
   canGoToPhase,
   onNewPatient,
   onShowLibrary,
@@ -52,6 +55,9 @@ export function Sidebar({
   patientLabel: string;
   phase: Phase;
   onPhaseChange: (p: Phase) => void;
+  /** La schermata «Cartella clinica» è aperta: evidenzia la voce e spegne quella della fase. */
+  recordOpen?: boolean;
+  onShowRecord?: () => void;
   canGoToPhase: (p: Phase) => boolean;
   // Porta alla dashboard e mette il focus sul form di creazione: la sidebar non ha
   // un campo nome, quindi qui non si può creare nulla — si va dove si crea.
@@ -102,18 +108,24 @@ export function Sidebar({
             <p className="text-[12px] font-semibold text-sidebar-foreground px-2 pt-1 pb-2 truncate" style={ddsSerif}>
               {patientLabel || "Nuovo paziente"}
             </p>
-            {/* "Dati paziente": informativo, sempre completato una volta in sessione —
-                non ha uno schermo dedicato da rivisitare (governato da showNewPatientForm
-                in App.tsx, non dal `phase` tracciato qui). */}
-            <div className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[12px] text-sidebar-foreground/70">
-              <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 bg-emerald-100">
-                <Check className="w-2.5 h-2.5 text-emerald-600" />
+            {/* Cartella clinica del paziente: anagrafica, anamnesi, esame fisico, diagnosi e piano. Sempre raggiungibile. */}
+            <button
+              onClick={onShowRecord}
+              disabled={!onShowRecord}
+              aria-current={recordOpen ? "page" : undefined}
+              className={cn(
+                "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[12px] transition-all text-left",
+                recordOpen ? "bg-card text-primary font-medium shadow-sm" : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 cursor-pointer",
+              )}
+            >
+              <div className={cn("w-4 h-4 rounded-full flex items-center justify-center shrink-0", recordOpen ? "bg-primary/15" : "bg-emerald-100")}>
+                <ClipboardList className={cn("w-2.5 h-2.5", recordOpen ? "text-primary" : "text-emerald-600")} />
               </div>
-              Dati paziente
-            </div>
+              Cartella clinica
+            </button>
             {PHASE_ORDER.map((p) => {
               const Icon = SESSION_PHASE_ICONS[p];
-              const active = p === phase;
+              const active = p === phase && !recordOpen;
               const done = phaseDone(p);
               const reachable = active || done || canGoToPhase(p);
               return (
