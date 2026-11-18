@@ -56,6 +56,6 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     storage: localStorage,
     persistSession: true,
     autoRefreshToken: true,
-    storageKey: 'sb-iydnkedpgsmsjlylvgjv-auth-token',
+    storageKey: 'sb-pmgdvnnfnibvirhetqsn-auth-token',
   },
 });

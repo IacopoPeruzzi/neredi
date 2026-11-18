@@ -18,9 +18,9 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
   `src/lib/chat/citations.ts` (**area fragile**: leggi `docs/legacy/agent_base_legacy/wiki/citations.md` prima di toccarla).
 - **Knowledge Base:** il vault Obsidian è la cartella `wiki/` (regole in [`docs/KB_OBSIDIAN.md`](docs/KB_OBSIDIAN.md)). Restano solo gli articoli di metodologia ereditati da DiDi.
   L'indicizzazione RAG funziona come in DiDi (`scripts/wiki-index/`); **l'importazione nel database è rimandata**.
-- **Database: non considerato per ora.** `src/config/instance.ts` e `supabase/config.toml` contengono **segnaposto** (`neredidaconfigurare`) di proposito, così l'app non può
-  parlare con il backend di DiDi. Quando ci sarà un progetto Supabase di NeReDi si cambiano quelle due righe (e `storageKey` in `src/integrations/supabase/external.ts`).
-  Fino ad allora **non si usano né Supabase né Lovable**: nessuna migrazione, Edge Function, deploy, secret o publish.
+- **Database:** esiste un progetto Supabase di NeReDi (`pmgdvnnfnibvirhetqsn`, creato il 18/11/2026), **ancora vuoto**: `src/config/instance.ts`, `supabase/config.toml` e `storageKey` in `external.ts`
+  puntano a lui (URL e chiave pubblica non sono segreti). Migrazioni, Edge Function, secret e deploy si applicano **a mano dalla responsabile**: gli agenti non toccano il progetto
+  (nessuna connessione al database, nessuna chiave `service_role`, nessuna password in file o chat). Lovable non si usa: le chiamate AI andranno riviste (vedi sotto, «Da decidere»).
 
 ## 2. Regole che restano valide (ereditate da DiDi)
 
@@ -31,6 +31,12 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
 - **Prima di dichiarare finito un task:** `npx tsc --noEmit`, `npm run lint:strict`, test offline, `bash scripts/secrets-guard.sh` (insieme: `scripts/verify.sh`). Riporta l'esito.
 - **Decisioni di prodotto o di semantica: chiedi, non scegliere.** Testi dell'interfaccia, comportamenti e policy non si cambiano di tua iniziativa.
 - Non alterare i prompt clinici né le euristiche PDF/antibiogramma/checkbox senza fixture che dimostrino il caso.
+
+## Da decidere prima di collegare il backend
+
+1. Intelligenza artificiale: in DiDi passa dal ponte `llm-gateway` su Lovable Cloud; senza Lovable le Edge Function (`ai-proxy`, `embed`, `contextualize`, ecc.) vanno riviste per chiamare Gemini direttamente.
+2. Originali dei documenti: Google Drive dell'amministratore (come DiDi) oppure Supabase Storage (attenzione all'egress del piano Free).
+3. Amministratore: l'email è scritta nel codice (`src/config/constants.ts` e due Edge Function) e va sostituita; il login è solo Google (serve un OAuth client in Supabase Auth).
 
 ## 3. Stato noto
 
