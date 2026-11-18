@@ -23,7 +23,7 @@ const GOOGLE_CLIENT_ID = Deno.env.get('GOOGLE_DRIVE_CLIENT_ID') ?? '';
 const GOOGLE_CLIENT_SECRET = Deno.env.get('GOOGLE_DRIVE_CLIENT_SECRET') ?? '';
 const GOOGLE_REFRESH_TOKEN = Deno.env.get('GOOGLE_DRIVE_REFRESH_TOKEN') ?? '';
 
-const ADMIN_EMAILS = ['gaia170101@gmail.com', 'gaia.cecchi17@gmail.com', 'gaia.cecchi2@unisi.it'];
+const ADMIN_EMAILS = ['iacopo.peruzzi90@gmail.com'];
 const DRIVE_ROOT_FOLDER_NAME = 'DiDi_Next';
 
 const CORS = {
