@@ -10,8 +10,10 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
 
 ## 1. Decisioni di progetto (18/11/2026)
 
-- **Repository:** solo locale, nessun remote Git, nessun push, nessuna PR, nessuna GitHub Action. Branch: `main` (baseline, non si tocca), `dev` (integrazione),
+- **Repository:** remote `origin` = https://github.com/IacopoPeruzzi/neredi (privato; non renderlo pubblico: `docs/` contiene documenti interni di DiDi). **I push li fa solo la responsabile** dal suo computer:
+  gli agenti non pushano, non aprono PR e non usano credenziali GitHub. Nessuna GitHub Action: la verifica resta locale. Branch: `main` (baseline di DiDi, non si tocca), `dev` (integrazione),
   `feat/*`, `fix/*`, `chore/*` da `dev`. Un task = un branch; il merge in `dev` è locale con `--no-ff` dopo la verifica. Commit in Conventional Commits, in italiano.
+  Mai force-push, rebase o amend di commit già pubblicati.
 - **Prompt di sistema:** stessa struttura di DiDi (persona + prompt principale + appendice di binding). Il contenuto è il prompt NeReDi in
   `src/config/nerediPrompt.ts` (`NEREDI_PROMPT`); l'appendice è in `src/lib/ai/prompts.ts`. Non modificare il testo senza una decisione esplicita e senza aggiornare `prompts.test.ts`.
 - **Citazioni:** identiche a DiDi. Documenti caricati `[NomeFile.ext]`, passaggi della libreria `[TITOLO ARTICOLO]`, nessun numero di pagina; la pipeline è in
