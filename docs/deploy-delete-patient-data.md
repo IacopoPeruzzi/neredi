@@ -1,5 +1,7 @@
 # Attivare la funzione `delete-patient-data` su Supabase (guida passo passo)
 
+> **Documento ereditato da DiDi** (copiato il 18/11/2026) e adattato nel nome. ID di progetto, date, misure e stato dei task si riferiscono a DiDi e vanno riverificati per NeReDi. I documenti che cita e che non esistono più in questo repository (ad es. `DIDI2_IMPACT.md`, `REGRESSIONE_T9_5.md`, `PONYTAIL_*`) si trovano nella storia Git, nel commit `857af35`.
+
 **Chi lo fa**: la responsabile, a mano. Gli agenti non toccano Supabase.
 **Cosa fa la funzione**: quando elimini un paziente dall'app, cancella davvero anche i suoi file su Google Drive, l'indice di ricerca (RAG) e i testi estratti; poi l'app elimina il paziente. Se qualcosa non riesce, il paziente resta e si può riprovare.
 **Impatto su altri servizi**: aggiunge **un solo endpoint nuovo** al Supabase esterno (`iydnkedpgsmsjlylvgjv`). Non modifica nessuna funzione esistente, non tocca Lovable, il bridge `llm-gateway` né DiDi 2 (che non la usa). Non consuma crediti Lovable (non chiama l'AI). Usa gli stessi segreti Drive già presenti (`GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_REFRESH_TOKEN`): non devi aggiungerne.

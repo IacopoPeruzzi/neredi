@@ -72,4 +72,4 @@ scripts/             verify, run-offline, test SQL, guardia segreti
 
 ## Documentazione
 
-[`docs/REFACTORING_PLAN.md`](docs/REFACTORING_PLAN.md) (piano a fasi e decisioni) · [`docs/DIDI2_IMPACT.md`](docs/DIDI2_IMPACT.md) · [`docs/legacy/`](docs/legacy/) (storia, non normativa).
+[`docs/REFACTORING_PLAN.md`](docs/REFACTORING_PLAN.md) (piano a fasi e decisioni) · [`docs/legacy/`](docs/legacy/) (storia, non normativa).

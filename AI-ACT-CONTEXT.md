@@ -1,5 +1,7 @@
 # AI-ACT-CONTEXT
 
+> **Analisi svolta per DiDi** (copiata il 18/11/2026), con i nomi non modificati: va riscritta per NeReDi prima di essere usata. I documenti che cita e che non esistono più in questo repository si trovano nella storia Git, nel commit `857af35`.
+
 <!--
 File di contesto per la skill /ai-act. Descrive il contesto d'uso del sistema,
 che è ciò che determina la classificazione di rischio ai sensi del

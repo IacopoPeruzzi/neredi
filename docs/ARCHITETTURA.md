@@ -1,5 +1,7 @@
 # Architettura (stato reale, ottobre 2026)
 
+> **Documento ereditato da DiDi** (copiato il 18/11/2026) e adattato nel nome. ID di progetto, date, misure e stato dei task si riferiscono a DiDi e vanno riverificati per NeReDi. I documenti che cita e che non esistono più in questo repository (ad es. `DIDI2_IMPACT.md`, `REGRESSIONE_T9_5.md`, `PONYTAIL_*`) si trovano nella storia Git, nel commit `857af35`.
+
 Se questo file e il codice divergono, fa fede il codice. Visione d'insieme in [`README.md`](../README.md); regole di lavoro in [`CLAUDE.md`](../CLAUDE.md).
 
 ## Componenti

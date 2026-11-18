@@ -1,5 +1,7 @@
 # Checklist del passaggio in produzione (da aggiornare a ogni task)
 
+> **Documento ereditato da DiDi** (copiato il 18/11/2026) e adattato nel nome. ID di progetto, date, misure e stato dei task si riferiscono a DiDi e vanno riverificati per NeReDi. I documenti che cita e che non esistono più in questo repository (ad es. `DIDI2_IMPACT.md`, `REGRESSIONE_T9_5.md`, `PONYTAIL_*`) si trovano nella storia Git, nel commit `857af35`.
+
 **Guida unica per le righe 2, 7–14: [deploy-fase-7-accesso.md](deploy-fase-7-accesso.md)** (ordine, comandi, verifiche, rollback). Prova a mano finale: [REGRESSIONE_T9_5.md](REGRESSIONE_T9_5.md). Prova generale gratuita in locale: `scripts/test-local-stack.sh`.
 
 Cose che la responsabile deve fare **a mano** quando si pubblica il refactoring (dev → main → publish da Lovable). Ordine consigliato: prima il backend, poi il frontend.

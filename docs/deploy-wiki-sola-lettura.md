@@ -1,5 +1,7 @@
 # Wiki in sola lettura (S6) — guida all'applicazione
 
+> **Documento ereditato da DiDi** (copiato il 18/11/2026) e adattato nel nome. ID di progetto, date, misure e stato dei task si riferiscono a DiDi e vanno riverificati per NeReDi. I documenti che cita e che non esistono più in questo repository (ad es. `DIDI2_IMPACT.md`, `REGRESSIONE_T9_5.md`, `PONYTAIL_*`) si trovano nella storia Git, nel commit `857af35`.
+
 **Cosa fa**: chiude la scrittura sulla tabella `wiki_articles` per tutti gli utenti (anche se hanno fatto login). La lettura resta com'è. La wiki si modifica solo da codice: `scripts/seed-wiki.ts` con la service role (che non è toccata dalla RLS) — lo lanci tu, non l'agente.
 **Perché**: oggi la policy «auth write wiki» e il permesso `INSERT/UPDATE/DELETE` ad `authenticated` permettono a qualunque utente loggato di cambiare o cancellare articoli, anche senza interfaccia. I titoli della wiki finiscono nel prompt di sistema di ogni utente.
 **Impatto su altri servizi**: nessun utente dell'app perde funzioni (l'interfaccia di modifica è stata tolta dall'app). **DiDi 2** usa lo stesso database: se lì c'è una modifica della wiki, smetterà di funzionare (errore di permesso); le letture no. Non tocca Lovable, le Edge Function né i crediti.

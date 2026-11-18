@@ -1,5 +1,7 @@
 # Backlog sicurezza backend (filone separato)
 
+> **Documento ereditato da DiDi** (copiato il 18/11/2026) e adattato nel nome. ID di progetto, date, misure e stato dei task si riferiscono a DiDi e vanno riverificati per NeReDi. I documenti che cita e che non esistono più in questo repository (ad es. `DIDI2_IMPACT.md`, `REGRESSIONE_T9_5.md`, `PONYTAIL_*`) si trovano nella storia Git, nel commit `857af35`.
+
 **Nessun elemento di questo file si corregge in automatico.** Ogni voce che tocca Supabase (Edge Function, policy, Auth,
 secret), Drive o Lovable richiede **autorizzazione esplicita per quella voce**; il refactoring frontend (`docs/REFACTORING_PLAN.md`)
 non la include. Le voci sono verificate sul codice (revisione indipendente del 13/10/2026) salvo dove indicato «da verificare in dashboard».

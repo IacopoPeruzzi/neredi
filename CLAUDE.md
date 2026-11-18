@@ -48,8 +48,8 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
 - **Riferimenti residui a DiDi** (da adattare quando servono, non ora): nome «DiDi» e testi «medico» nell'interfaccia e in `index.html`; `package.json` (nome pacchetto);
   prompt duplicati nelle Edge Function (`contextualize`, `process-pdf-chunk`) e in `src/lib/pdf/` (estrazione documenti, lessico medico generale); categorie di medicina generale in
   `src/hooks/useWiki.ts`; intestazione `[DOCUMENTI NON LETTI, ESCLUSI DAL MEDICO]` (contratto tra `useChat.ts` e il prompt: cambiare in entrambi); `scripts/wiki-index/compat.ts`
-  (punta al backend di DiDi) e `src/test/safety.test.ts` (URL di DiDi usati come bersagli del blocco di rete); documenti in `docs/` che parlano di DiDi (piano di refactoring, impatto su DiDi 2, checklist di produzione).
-- `prompts.md` (mappa dei prompt) è del 06/07/2026 e descrive il prompt di DiDi: non è aggiornato.
+  (punta al backend di DiDi) e `src/test/safety.test.ts` (URL di DiDi usati come bersagli del blocco di rete); `AI-ACT-CONTEXT.md` e `AI-ACT-REPORT.md` (analisi dell'AI Act fatta per DiDi, da riscrivere); in `docs/` i dettagli (ID progetto, date, misure) dei documenti ereditati.
+- Documenti di DiDi non più necessari (piani del refactoring, impatto su DiDi 2, `prompts.md`, `CLAUDE.legacy.md`) rimossi il 18/11/2026: restano nella storia Git (commit `857af35`). I documenti ereditati rimasti in `docs/` hanno un avviso in testa.
 
 ## 4. Comandi
 
