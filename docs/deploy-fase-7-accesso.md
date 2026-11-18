@@ -1,7 +1,9 @@
 # Passaggio in produzione del nuovo sistema di accesso (Fase 7) — guida passo passo
 
+> **Documento ereditato da DiDi** (copiato il 18/11/2026) e adattato nel nome. ID di progetto, date, misure e stato dei task si riferiscono a DiDi e vanno riverificati per NeReDi. I documenti che cita e che non esistono più in questo repository (ad es. `DIDI2_IMPACT.md`, `REGRESSIONE_T9_5.md`, `PONYTAIL_*`) si trovano nella storia Git, nel commit `857af35`.
+
 **Chi lo fa**: la responsabile, a mano. Gli agenti non toccano Supabase, Lovable né Drive.
-**Cosa cambia**: l'accesso a DiDi passa da «codice invito + password/Google» a **solo Google + approvazione** (tabella `access_requests`). Chi non è approvato vede la schermata «accesso in attesa» e il backend (RLS e Edge Function) gli nega tutto. Dalla scheda **Accessi** dell'area admin si approva, rifiuta e revoca.
+**Cosa cambia**: l'accesso a NeReDi passa da «codice invito + password/Google» a **solo Google + approvazione** (tabella `access_requests`). Chi non è approvato vede la schermata «accesso in attesa» e il backend (RLS e Edge Function) gli nega tutto. Dalla scheda **Accessi** dell'area admin si approva, rifiuta e revoca.
 **Progetto**: tutto sul Supabase *esterno* `iydnkedpgsmsjlylvgjv` (mai su Lovable Cloud `xmouzkcekfehvhwgiotz`). Nomina **sempre** la singola funzione nei comandi di deploy: `supabase functions deploy` senza nome ridistribuisce tutto, anche le funzioni usate da DiDi 2.
 **Impatto su DiDi 2**: vedi `DIDI2_IMPACT.md`. Le funzioni condivise (`ai-proxy`, `embed`, …) chiederanno l'approvazione anche agli utenti di DiDi 2: il backfill della parte 1 ha già approvato tutti gli utenti esistenti, i nuovi andranno approvati.
 

@@ -2,7 +2,7 @@
 // È una RIDUZIONE del rischio, non un'anonimizzazione: copre solo il nome scritto dal medico (`patient_name`), nel TESTO. Non vede le immagini
 // (scansioni, foto), né codice fiscale, date di nascita, indirizzi, nomi di altre persone. Ogni occorrenza diventa «[PAZIENTE_<ID paziente>]» e nella
 // risposta del modello il segnaposto torna il nome vero (il medico non vede mai segnaposti). I nomi dei file che contengono il nome si rimettono
-// IDENTICI (le citazioni li cercano). Regole e limiti: docs/PIANO_MASCHERAMENTO_NOME.md.
+// IDENTICI (le citazioni li cercano). Regole e limiti: documento rimosso da NeReDi, vedi la storia Git (commit 857af35, docs/PIANO_MASCHERAMENTO_NOME.md).
 
 const TAG = "PAZIENTE";
 // Parole che non sono un nome (un `patient_name` di comodo come «Paziente 1» o «Nuova Sessione» non deve nascondere la parola «paziente»).

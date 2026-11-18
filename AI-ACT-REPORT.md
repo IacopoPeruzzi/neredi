@@ -1,5 +1,7 @@
 # Audit di conformità EU AI Act — DiDi Next (didi-lovable-1)
 
+> **Analisi svolta per DiDi** (copiata il 18/11/2026), con i nomi non modificati: va riscritta per NeReDi prima di essere usata. I documenti che cita e che non esistono più in questo repository si trovano nella storia Git, nel commit `857af35`.
+
 Generato con la skill `/ai-act` il 2026-08-25. Contesto completo in
 [`AI-ACT-CONTEXT.md`](./AI-ACT-CONTEXT.md).
 

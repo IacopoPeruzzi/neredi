@@ -1,8 +1,10 @@
 # Piano di implementazione — «Accesso aperto» (interruttore sì/no) · T7.12
 
+> **Documento ereditato da DiDi** (copiato il 18/11/2026) e adattato nel nome. ID di progetto, date, misure e stato dei task si riferiscono a DiDi e vanno riverificati per NeReDi. I documenti che cita e che non esistono più in questo repository (ad es. `DIDI2_IMPACT.md`, `REGRESSIONE_T9_5.md`, `PONYTAIL_*`) si trovano nella storia Git, nel commit `857af35`.
+
 **Stato**: IMPLEMENTATO in locale il 16/10/2026 (migrazione, `admin-access`, frontend, test, guida `docs/ACCESSO_APERTO.md`); **non applicato né deployato**; review Codex: 13 giri, l'ultimo senza rilievi.
 **Variazioni rispetto al piano iniziale** (emerse dalla review): `access_settings` ha una `revision` assegnata dal database e `set_access_open` si applica solo se lo stato è ancora quello visto dal chiamante (nessun orologio dei client); nuova funzione `access_settings_state()` (una sola lettura per configurazione ed «effettivo»); `admin-access` richiede `expected_revision`; l'interfaccia dichiara l'esito incerto di una scrittura senza conferma e riverifica dopo 20 s; chiamate con limite di tempo (15 s).
-**Perché**: giovedì un medico di Tor Vergata deve provare DiDi e non si vuole dover approvare a mano il suo indirizzo email a ridosso della prova.
+**Perché**: giovedì un medico di Tor Vergata deve provare NeReDi e non si vuole dover approvare a mano il suo indirizzo email a ridosso della prova.
 **Cosa**: un interruttore lato server che dice «tutti gli utenti con account Google (email confermata) risultano approvati», acceso e spento dalla scheda **Accessi** dell'area admin (o con due righe nel SQL Editor di Supabase).
 
 ## 1. Decisioni già prese (non si rimettono in discussione)
