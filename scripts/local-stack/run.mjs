@@ -22,11 +22,11 @@ const setOpen = async (body) => fn("admin-access", T.admin, { action: "set_open"
 const svcRpc = (name, body) => fetch(`${API}/rest/v1/rpc/${name}`, { method: "POST", headers: H(SERVICE), body: JSON.stringify(body ?? {}) });
 
 console.log("── utenti e backfill/trigger");
-const admin = await mkUser("gaia170101@gmail.com");
+const admin = await mkUser("iacopo.peruzzi90@gmail.com");
 const u1 = await mkUser(`medico1-${tag}@test.it`), u2 = await mkUser(`medico2-${tag}@test.it`), u3 = await mkUser(`medico3-${tag}@test.it`);
 const rows = await j(await svc(`access_requests?select=user_id,approved,rejected_at&user_id=in.(${[u1.id, u2.id, u3.id].join(",")})`));
 ok(rows.length === 3 && rows.every((r) => r.approved === false && r.rejected_at === null), "il trigger crea una richiesta «in attesa» per ogni nuovo utente");
-const T = { admin: await login("gaia170101@gmail.com"), u1: await login(u1.email), u2: await login(u2.email), u3: await login(u3.email) };
+const T = { admin: await login("iacopo.peruzzi90@gmail.com"), u1: await login(u1.email), u2: await login(u2.email), u3: await login(u3.email) };
 
 console.log("── RLS con JWT veri (parte 2 applicata)");
 let r = await rest("patients", T.u1, { method: "POST", body: JSON.stringify({ id: "p-" + tag, user_id: u1.id, patient_name: "Paziente Finto" }) });

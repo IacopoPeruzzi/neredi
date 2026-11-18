@@ -36,7 +36,7 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
 
 1. Intelligenza artificiale: in DiDi passa dal ponte `llm-gateway` su Lovable Cloud; senza Lovable le Edge Function (`ai-proxy`, `embed`, `contextualize`, ecc.) vanno riviste per chiamare Gemini direttamente.
 2. Originali dei documenti: Google Drive dell'amministratore (come DiDi) oppure Supabase Storage (attenzione all'egress del piano Free).
-3. Amministratore: l'email è scritta nel codice (`src/config/constants.ts` e due Edge Function) e va sostituita; il login è solo Google (serve un OAuth client in Supabase Auth).
+3. Amministratore: decisa il 18/11/2026 (`iacopo.peruzzi90@gmail.com`), già sostituita in `src/config/constants.ts`, nelle Edge Function `admin-access`, `admin-stats`, `admin-conversations` e in `scripts/local-stack/run.mjs`. Le Edge Function vanno ancora deployate a mano. Il login è solo Google (serve un OAuth client in Supabase Auth).
 
 ## 3. Stato noto
 

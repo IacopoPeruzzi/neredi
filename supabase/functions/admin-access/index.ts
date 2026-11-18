@@ -12,7 +12,7 @@ import { fromFilter, isAdminUser, runAccessAction, SettingsMissing, type AccessD
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-const ADMIN_EMAILS = ["gaia170101@gmail.com", "gaia.cecchi17@gmail.com", "gaia.cecchi2@unisi.it"];
+const ADMIN_EMAILS = ["iacopo.peruzzi90@gmail.com"];
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",

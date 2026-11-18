@@ -5,13 +5,11 @@
 // L'utente corrente deve essere in questa lista per usare il bridge; altrimenti
 // il sistema forza la modalità AI proxy.
 export const GEMINI_BRIDGE_EMAILS: readonly string[] = [
-  "gaia170101@gmail.com",
-  "gaia.cecchi2@unisi.it",
-  "gaia.cecchi17@gmail.com",
+  "iacopo.peruzzi90@gmail.com",
 ] as const;
 
 // Email che ha accesso completo alla dashboard admin (oltre alle funzionalità normali).
-export const ADMIN_EMAIL = "gaia170101@gmail.com";
+export const ADMIN_EMAIL = "iacopo.peruzzi90@gmail.com";
 
 // ── Modelli Gemini, configurabili da .env (VITE_MODEL_*) ─────────────────────
 //
