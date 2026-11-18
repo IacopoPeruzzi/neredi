@@ -30,7 +30,7 @@ export interface FileData {
   etaText?: string;
 }
 
-/** I tre campi che il medico può correggere in validazione. */
+/** I tre campi che il fisioterapista può correggere in validazione. */
 export type ExtractedField = "category" | "value" | "source";
 /** Valori di una voce prima della prima correzione. */
 export interface ItemSnapshot {
@@ -44,9 +44,9 @@ export interface ExtractedItem {
   category: string;
   value: string;
   source: string;
-  /** Valori PRIMA della prima modifica del medico (#31). Mai al modello né nell'indice RAG (`itemsForModel`, `validatedItemsText`). Assente = mai modificata (o dati vecchi). */
+  /** Valori PRIMA della prima modifica del fisioterapista (#31). Mai al modello né nell'indice RAG (`itemsForModel`, `validatedItemsText`). Assente = mai modificata (o dati vecchi). */
   original?: ItemSnapshot;
-  /** Voce aggiunta a mano dal medico: non ha un «originale». */
+  /** Voce aggiunta a mano dal fisioterapista: non ha un «originale». */
   manual?: true;
 }
 
@@ -69,7 +69,7 @@ export interface ExtractionReport {
 }
 
 /**
- * Cosa chiede il medico con «Ri-analizza» (T5.14). Tutte e tre rifanno l'estrazione dell'INTERO documento e SOSTITUISCONO i dati attuali:
+ * Cosa chiede il fisioterapista con «Ri-analizza» (T5.14). Tutte e tre rifanno l'estrazione dell'INTERO documento e SOSTITUISCONO i dati attuali:
  *  - "none": dal testo già letto (come prima, nessuna immagine);
  *  - "all": l'AI riceve anche l'immagine di ogni pagina;
  *  - "pages": l'AI riceve anche l'immagine delle pagine indicate.
@@ -100,7 +100,7 @@ export interface DocumentAnalysis {
   extraction?: ExtractionReport;
   /** Analisi non riuscite di fila (T6.1): la 1ª abilita «Prosegui senza questo documento», dalla 3ª l'opzione è in evidenza. */
   failedAttempts?: number;
-  /** Il medico ha scelto di proseguire SENZA questo documento (illeggibile): non entra nella conversazione né nell'indice. */
+  /** Il fisioterapista ha scelto di proseguire SENZA questo documento (illeggibile): non entra nella conversazione né nell'indice. */
   excluded?: boolean;
   /** Nota del professionista sul documento escluso (facoltativa): resta nella sessione e viene data al modello; mai indicizzata. */
   professionalNote?: string;

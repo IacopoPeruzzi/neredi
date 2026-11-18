@@ -4,7 +4,7 @@ export interface User {
   id: string;
   email?: string;
   display_name?: string;
-  role: "medico";
+  role: "fisioterapista";
   gender?: string;
   created_at?: string;
   updated_at?: string;

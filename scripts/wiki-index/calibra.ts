@@ -2,7 +2,7 @@
 // Fase 6b — passo 2 (lo lanci TU): per alcune domande mostra i chunk della wiki più vicini e la loro somiglianza coseno, per scegliere
 // la soglia sotto cui NON si aggiunge nulla al contesto. Solo calcolo locale sul file di build.ts: nessuna scrittura, nessun Supabase.
 //   export GEMINI_API_KEY="..."
-//   npx tsx scripts/wiki-index/calibra.ts "domanda 1" "domanda 2" ...        (domande in italiano, come le scriverebbe un medico)
+//   npx tsx scripts/wiki-index/calibra.ts "domanda 1" "domanda 2" ...        (domande in italiano, come le scriverebbe un fisioterapista)
 //   npx tsx scripts/wiki-index/calibra.ts --file domande.txt                  (una domanda per riga)
 // Nelle domande metti testo GENERICO, mai dati di pazienti: vanno a Gemini con la chiave gratuita.
 import fs from "node:fs";

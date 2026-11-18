@@ -13,11 +13,11 @@ describe("mergeAnalyses", () => {
 
   it("keepValidated: un'analisi già validata dall'utente non viene sostituita, le altre sì", () => {
     const merged = mergeAnalyses(
-      [doc("a", { isValidated: true, summary: "corretta dal medico" }), doc("b", { summary: "non validata" })],
+      [doc("a", { isValidated: true, summary: "corretta dal fisioterapista" }), doc("b", { summary: "non validata" })],
       [doc("a", { summary: "ri-analisi in ritardo" }), doc("b", { summary: "ri-analisi" }), doc("c")],
       true,
     );
-    expect(merged.find((d) => d.fileId === "a")!.summary).toBe("corretta dal medico");
+    expect(merged.find((d) => d.fileId === "a")!.summary).toBe("corretta dal fisioterapista");
     expect(merged.find((d) => d.fileId === "b")!.summary).toBe("ri-analisi");
     expect(merged.map((d) => d.fileId)).toEqual(["a", "b", "c"]);
   });

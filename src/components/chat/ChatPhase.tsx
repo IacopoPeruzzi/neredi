@@ -31,7 +31,7 @@ import { breakInlineListStarts } from "@/lib/chat/markdown";
 import { plural } from "@/lib/utils/format";
 
 // Riga "fonti" a fine messaggio: esito della ricerca RAG nei documenti del
-// paziente, in linguaggio non tecnico (la usa il medico). Discreta di default:
+// paziente, in linguaggio non tecnico (la usa il fisioterapista). Discreta di default:
 // una riga muta; se ci sono fonti si può srotolare per vedere i documenti.
 function RagBadge({ ragInfo, onCitationClick }: { ragInfo: RagInfo; onCitationClick: (target: string) => void }) {
   const [open, setOpen] = useState(false);
@@ -125,7 +125,7 @@ function MarkdownBody({
         urlTransform={(url) => url}
         components={{
           // T6.6: il testo dei documenti e della ricerca web NON è attendibile. Un'immagine remota nel markdown (`![](https://…?x=dati)`)
-          // verrebbe scaricata dal browser del medico appena il messaggio compare: canale di esfiltrazione e di tracciamento. Mai caricata.
+          // verrebbe scaricata dal browser del fisioterapista appena il messaggio compare: canale di esfiltrazione e di tracciamento. Mai caricata.
           img: ({ alt }) => <span className="text-muted-foreground italic">[immagine non caricata{alt ? `: ${alt}` : ""}]</span>,
           a: ({ href, children }) => {
             // Link citazione: intercetta e apre la preview invece di navigare.

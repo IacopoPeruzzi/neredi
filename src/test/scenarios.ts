@@ -12,7 +12,7 @@ export function deferred<T = void>() {
   return { promise, resolve, reject };
 }
 
-/** Un medico con DUE pazienti (il caso di isolamento fra pazienti/sessioni). */
+/** Un fisioterapista con DUE pazienti (il caso di isolamento fra pazienti/sessioni). */
 export const TWO_PATIENTS = {
   user: { id: "user-a", email: "anna@test.it", name: "Anna Verdi" },
   patients: [

@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   id uuid REFERENCES auth.users ON DELETE CASCADE PRIMARY KEY,
   email text,
   display_name text,
-  role text CHECK (role IN ('medico','avvocato')) DEFAULT 'medico',
+  role text CHECK (role IN ('fisioterapista','avvocato')) DEFAULT 'fisioterapista',
   gemini_mode text NOT NULL DEFAULT 'api' CHECK (gemini_mode IN ('api','oauth')),
   gender text,
   created_at timestamptz DEFAULT now(),
@@ -44,7 +44,7 @@ BEGIN
     new.raw_user_meta_data->>'name',
     split_part(new.email,'@',1)
   );
-  v_role := COALESCE(new.raw_user_meta_data->>'role','medico');
+  v_role := COALESCE(new.raw_user_meta_data->>'role','fisioterapista');
   v_gender := new.raw_user_meta_data->>'gender';
 
   INSERT INTO public.profiles (id, email, display_name, role, gender)

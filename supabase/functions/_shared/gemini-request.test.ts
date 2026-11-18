@@ -6,11 +6,11 @@ describe("toNativePayload", () => {
     const body = {
       model: "gemini-3.1-flash-lite",
       contents: [{ role: "user", parts: [{ text: "ciao" }] }],
-      config: { systemInstruction: "sei un medico", temperature: 0.2, maxOutputTokens: 16384, reasoning: { effort: "low" }, apiKey: "SEGRETA", foo: 1 },
+      config: { systemInstruction: "sei un fisioterapista", temperature: 0.2, maxOutputTokens: 16384, reasoning: { effort: "low" }, apiKey: "SEGRETA", foo: 1 },
     };
     const p = toNativePayload(body);
     expect(p.contents).toEqual(body.contents);
-    expect(p.systemInstruction).toEqual({ parts: [{ text: "sei un medico" }] });
+    expect(p.systemInstruction).toEqual({ parts: [{ text: "sei un fisioterapista" }] });
     expect(p.generationConfig).toEqual({ temperature: 0.2, maxOutputTokens: 16384, thinkingConfig: { thinkingLevel: "low" } });
     expect(JSON.stringify(p)).not.toContain("SEGRETA");
     expect(JSON.stringify(p)).not.toContain("reasoning");
@@ -38,12 +38,12 @@ describe("toGroundedPayload (ricerca web)", () => {
     const p = toGroundedPayload({
       model: "gemini-3.1-flash-lite",
       contents: [{ role: "user", parts: [{ text: "ciao" }] }],
-      config: { systemInstruction: { parts: [{ text: "sei un medico" }] }, temperature: 0.2, reasoning: { effort: "low" }, tools: [{ googleSearch: {} }] },
+      config: { systemInstruction: { parts: [{ text: "sei un fisioterapista" }] }, temperature: 0.2, reasoning: { effort: "low" }, tools: [{ googleSearch: {} }] },
     });
     expect(p.generationConfig).toEqual({ temperature: 0.2 });
     expect(JSON.stringify(p)).not.toMatch(/reasoning|thinking/);
     expect(p.tools).toEqual([{ googleSearch: {} }]);
-    expect(p.systemInstruction).toEqual({ parts: [{ text: "sei un medico" }] });
+    expect(p.systemInstruction).toEqual({ parts: [{ text: "sei un fisioterapista" }] });
   });
 });
 

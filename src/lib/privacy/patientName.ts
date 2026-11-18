@@ -1,7 +1,7 @@
 // Mascheramento del nome del paziente nel testo che esce verso l'AI.
-// È una RIDUZIONE del rischio, non un'anonimizzazione: copre solo il nome scritto dal medico (`patient_name`), nel TESTO. Non vede le immagini
+// È una RIDUZIONE del rischio, non un'anonimizzazione: copre solo il nome scritto dal fisioterapista (`patient_name`), nel TESTO. Non vede le immagini
 // (scansioni, foto), né codice fiscale, date di nascita, indirizzi, nomi di altre persone. Ogni occorrenza diventa «[PAZIENTE_<ID paziente>]» e nella
-// risposta del modello il segnaposto torna il nome vero (il medico non vede mai segnaposti). I nomi dei file che contengono il nome si rimettono
+// risposta del modello il segnaposto torna il nome vero (il fisioterapista non vede mai segnaposti). I nomi dei file che contengono il nome si rimettono
 // IDENTICI (le citazioni li cercano). Regole e limiti: documento rimosso da NeReDi, vedi la storia Git (commit 857af35, docs/PIANO_MASCHERAMENTO_NOME.md).
 
 const TAG = "PAZIENTE";
@@ -36,7 +36,7 @@ export interface NameMask {
   readonly tag: string;
 }
 
-/** `code`: ID paziente scelto dal medico, nel segnaposto. `knownNames`: nomi dei file del paziente (le citazioni li cercano: dopo la risposta tornano esatti). */
+/** `code`: ID paziente scelto dal fisioterapista, nel segnaposto. `knownNames`: nomi dei file del paziente (le citazioni li cercano: dopo la risposta tornano esatti). */
 export function createNameMask(fullName: string | null | undefined, opts: { code?: string | null; knownNames?: string[] } = {}): NameMask | null {
   const typed = (fullName ?? "").normalize("NFC").trim();
   const raw = fold(typed).split(/[\s,;]+/).flatMap((t) => (t.includes("-") ? [t, ...t.split("-")] : [t]));
@@ -51,7 +51,7 @@ export function createNameMask(fullName: string | null | undefined, opts: { code
   // 1) due o più parti del nome di seguito, in qualunque ordine («Mario Rossi», «ROSSI, Mario», «Rossi_Mario»), con le particelle in mezzo («De Rossi»);
   // 2) una parte da sola, se non è una parola comune; 3) una parte comune (o di 2 lettere) solo dopo un titolo.
   const any = alt([...tokens]);
-  const own = [...new Set(raw.filter((t) => PARTICLES.has(t)))]; // solo le particelle che il medico ha scritto nel nome: le altre («di», «la») sono parole qualunque
+  const own = [...new Set(raw.filter((t) => PARTICLES.has(t)))]; // solo le particelle che il fisioterapista ha scritto nel nome: le altre («di», «la») sono parole qualunque
   const part = own.length ? `(?:${alt(own)})(?:[\\s,_\\-]|\\\\[nrt])+` : "(?!)";
   const parts = [tokens.length >= 2 ? `${B}(?:${part}){0,2}(?:${any})(?:(?:[\\s,_\\-]|\\\\[nrt])+(?:${part}){0,2}(?:${any}))+${E}` : "", own.length ? `${B}(?:${part}){1,2}(?:${any})${E}` : "", solo.length ? `${B}(?:${alt([...solo])})${E}` : "", titledOnly.length ? `(?<=${B}(?<!${OF}[\\s*_~\`]+)${TITLE}(?:[^\\p{L}\\p{N}\\\\]|\\\\[nrt"\\\\]|value|valore|(?:del|della)\\s+paziente){0,24})(?:${part}){0,2}(?:${alt([...titledOnly])})${E}|(?<=${B}${OF}[\\s*_~\`]+${TITLE}(?:\\*+|_+|~+|\`+)?[ \\t]+(?:\\*+|_+|~+|\`+)?)(?:${part}){0,2}(?:${alt([...titledOnly])})${E}` : ""].filter(Boolean);
   const re = new RegExp(parts.join("|"), "gu");

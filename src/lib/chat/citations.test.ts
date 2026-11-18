@@ -99,7 +99,7 @@ describe("preprocessCitations", () => {
     expect(preprocessCitations("`Referto.pdf`", c)).toBe(cite);
     expect(preprocessCitations("[Referto.pdf]", c)).toBe(cite);
     expect(preprocessCitations("(Referto.pdf)", c)).toBe(`(${cite})`);
-    expect(preprocessCitations("come da Referto.pdf del medico", c)).toBe(`come da ${cite} del medico`);
+    expect(preprocessCitations("come da Referto.pdf del fisioterapista", c)).toBe(`come da ${cite} del fisioterapista`);
   });
 
   it("non ri-linka un link citation esistente", () => {

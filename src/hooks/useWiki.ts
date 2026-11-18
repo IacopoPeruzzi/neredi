@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/external";
 import type { LibraryItem } from "@/types";
 
 // Ruoli wiki visibili: la wiki medica e quella condivisa.
-const VISIBLE_ROLES = ["both", "medico"];
+const VISIBLE_ROLES = ["both", "fisioterapista"];
 
 export interface WikiGraphNode {
   id: string;
@@ -27,9 +27,9 @@ export interface WikiGraphData {
   links: WikiGraphLink[];
 }
 
-// La wiki è una KB statica condivisa, filtrata per role (medico|both),
+// La wiki è una KB statica condivisa, filtrata per role (fisioterapista|both),
 // NON per utente: la tabella wiki_articles non ha user_id (vedi migration 7).
-export function useWiki(role: "medico" | null) {
+export function useWiki(role: "fisioterapista" | null) {
   const [libraryItems, setLibraryItems] = useState<LibraryItem[]>([]);
   const [showWikiGraph, setShowWikiGraph] = useState(false);
   const [showKnowledgeMap, setShowKnowledgeMap] = useState(false);

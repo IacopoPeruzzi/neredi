@@ -20,7 +20,7 @@ import type { User } from "@/types";
 
 beforeEach(() => vi.spyOn(console, "warn").mockImplementation(() => {}));
 
-const appUser = { id: "user-1", email: "anna@test.it", role: "medico" } as User;
+const appUser = { id: "user-1", email: "anna@test.it", role: "fisioterapista" } as User;
 
 describe("SettingsModal", () => {
   function setup(onClose = vi.fn(), onSaved?: (u: unknown) => void) {

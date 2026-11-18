@@ -292,7 +292,7 @@ describe("analyzeDocuments — «guardando le pagine» (T5.14)", () => {
     expect(extractCalls.flatMap(imagesOf)).toHaveLength(40);
   });
 
-  it("pagine scelte + antibiogramma automatico: le richieste del medico hanno la precedenza, l'automatico occupa il budget che avanza", async () => {
+  it("pagine scelte + antibiogramma automatico: le richieste del fisioterapista hanno la precedenza, l'automatico occupa il budget che avanza", async () => {
     pdf.expandPdfPages.mockResolvedValue(textPages(TXT(1), TXT(2), TXT(3), ABG, TXT(5)));
     await analyzeDocuments([pdfFile()], "", { getImagePages: () => [1, 2] });
     expect(pdf.renderPagesAsJpeg).toHaveBeenCalledWith(btoa("pdf"), [1, 2, 4]);
@@ -301,7 +301,7 @@ describe("analyzeDocuments — «guardando le pagine» (T5.14)", () => {
     expect(instr).toContain("ANTIBIOGRAMMI E TABELLE DI SENSIBILITÀ"); // l'istruzione speciale resta per la pagina che l'ha richiesta
   });
 
-  it("6 pagine richieste riempiono il budget: l'antibiogramma automatico oltre il tetto non toglie spazio al medico", async () => {
+  it("6 pagine richieste riempiono il budget: l'antibiogramma automatico oltre il tetto non toglie spazio al fisioterapista", async () => {
     pdf.expandPdfPages.mockResolvedValue(textPages(TXT(1), TXT(2), TXT(3), TXT(4), TXT(5), TXT(6), ABG));
     await analyzeDocuments([pdfFile()], "", { getImagePages: () => [1, 2, 3, 4, 5, 6] });
     expect(pdf.renderPagesAsJpeg.mock.calls[0][1]).toEqual([1, 2, 3, 4, 5, 6]);
@@ -908,7 +908,7 @@ describe("mergePageBlocks", () => {
   });
 });
 
-// Modello dell'OCR: nelle riletture chieste dal medico si può usare un modello più capace (provato il 19/10/2026); il caricamento normale non cambia.
+// Modello dell'OCR: nelle riletture chieste dal fisioterapista si può usare un modello più capace (provato il 19/10/2026); il caricamento normale non cambia.
 describe("modello dell'OCR (riletture)", () => {
   const ocrModels = () =>
     fake.client.functions.invoke.mock.calls.filter(([, { body }]: any) => String(body.contents.parts[0].text).startsWith("Trascrivi")).map(([, { body }]: any) => body.model);

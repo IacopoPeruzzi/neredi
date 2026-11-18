@@ -16,7 +16,7 @@ function backend() {
   fake.respond = (c: QueryCall) => {
     if (c.table === "rpc:access_status") return access;
     if (c.table === "profiles" && c.op === "select")
-      return { data: { id: "user-1", email: "anna@test.it", display_name: "Anna Verdi", role: "medico", gemini_mode: null, gender: null, invite_code: "didi2026", created_at: "2025-01-01T00:00:00Z", updated_at: "2025-01-01T00:00:00Z" } };
+      return { data: { id: "user-1", email: "anna@test.it", display_name: "Anna Verdi", role: "fisioterapista", gemini_mode: null, gender: null, invite_code: "didi2026", created_at: "2025-01-01T00:00:00Z", updated_at: "2025-01-01T00:00:00Z" } };
     if (c.table === "patients" && c.op === "select") return { data: [{ id: "p1", patient_name: "Mario Rossi", anonymizer_patient_id: "PZ-001" }] };
     return undefined;
   };

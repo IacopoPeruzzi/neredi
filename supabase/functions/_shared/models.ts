@@ -10,7 +10,7 @@ export interface ModelConfig {
   fallbackFull: string;
   /** Ultima spiaggia: MAI richiedibile dal client, ci si arriva solo per escalation. */
   lastResort: string;
-  /** OCR nelle riletture chieste dal medico: modello opzionale, più capace e più caro. Richiedibile; se non risponde si ripiega sulla scala. */
+  /** OCR nelle riletture chieste dal fisioterapista: modello opzionale, più capace e più caro. Richiedibile; se non risponde si ripiega sulla scala. */
   ocrReanalyze: string;
 }
 

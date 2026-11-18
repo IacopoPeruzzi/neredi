@@ -23,7 +23,7 @@ const svcRpc = (name, body) => fetch(`${API}/rest/v1/rpc/${name}`, { method: "PO
 
 console.log("── utenti e backfill/trigger");
 const admin = await mkUser("iacopo.peruzzi90@gmail.com");
-const u1 = await mkUser(`medico1-${tag}@test.it`), u2 = await mkUser(`medico2-${tag}@test.it`), u3 = await mkUser(`medico3-${tag}@test.it`);
+const u1 = await mkUser(`fisio1-${tag}@test.it`), u2 = await mkUser(`fisio2-${tag}@test.it`), u3 = await mkUser(`fisio3-${tag}@test.it`);
 const rows = await j(await svc(`access_requests?select=user_id,approved,rejected_at&user_id=in.(${[u1.id, u2.id, u3.id].join(",")})`));
 ok(rows.length === 3 && rows.every((r) => r.approved === false && r.rejected_at === null), "il trigger crea una richiesta «in attesa» per ogni nuovo utente");
 const T = { admin: await login("iacopo.peruzzi90@gmail.com"), u1: await login(u1.email), u2: await login(u2.email), u3: await login(u3.email) };
@@ -38,7 +38,7 @@ r = await rest("wiki_articles?select=id", T.u1); ok(r.ok && (await j(r)).length 
 
 console.log("── admin-access");
 r = await fn("admin-access", null, { action: "list" }); ok(r.status === 401, `senza login: 401 (${r.status})`);
-r = await fn("admin-access", T.u1, { action: "list" }); ok(r.status === 403, `medico non admin: 403 (${r.status})`);
+r = await fn("admin-access", T.u1, { action: "list" }); ok(r.status === 403, `fisioterapista non admin: 403 (${r.status})`);
 r = await fn("admin-access", T.admin, { action: "list" }); let d = await j(r);
 ok(r.status === 200 && d.requests.some((x) => x.user_id === u1.id), "admin: elenco con le richieste");
 r = await fn("admin-access", T.admin, { action: "approve", userId: u1.id }); ok(r.status === 200, "approva u1");
@@ -71,7 +71,7 @@ ok([a.status, b.status].sort().join() === "200,409", `due approvazioni simultane
 for (const bad of [{ action: "elimina", userId: u2.id }, { action: "approve", userId: "x" }, { action: "approve" }]) { r = await fn("admin-access", T.admin, bad); ok(r.status === 400, `input non valido ${JSON.stringify(bad)}: 400`); }
 
 console.log("── isolamento tra utenti APPROVATI (patients; le altre 4 tabelle sono provate da scripts/test-sql-access.sh)");
-const u4 = await mkUser(`medico4-${tag}@test.it`); const T4 = await login(u4.email);
+const u4 = await mkUser(`fisio4-${tag}@test.it`); const T4 = await login(u4.email);
 await fn("admin-access", T.admin, { action: "approve", userId: u4.id });
 r = await rest("patients", T4, { method: "POST", body: JSON.stringify({ id: "p4-" + tag, user_id: u4.id, patient_name: "Paziente di u4" }) }); ok(r.ok, "u4 (approvato) crea il proprio paziente");
 r = await rest("patients?select=id", T.u1); d = await j(r); ok(d.length === 1 && d[0].id === "p-" + tag, "u1 vede SOLO il proprio paziente, non quello di u4");
@@ -94,7 +94,7 @@ ok(r.ok, "service role: attiva la versione v2");
 await fn("admin-access", T.admin, { action: "approve", userId: u1.id });
 r = await rpcWiki(T.u1); d = await j(r);
 ok(r.ok && d.length === 2 && d[0].content === "nuovo zero" && Math.abs(d[0].similarity - 1) < 1e-6, `approvato: cerca e trova il chunk più vicino della versione attiva (${r.status})`);
-const u5 = await mkUser(`medico5-${tag}@test.it`); const T5 = await login(u5.email);
+const u5 = await mkUser(`fisio5-${tag}@test.it`); const T5 = await login(u5.email);
 r = await rpcWiki(T5); d = await j(r); ok(r.ok && d.length === 0, "utente in attesa: la ricerca non restituisce nulla (RLS)");
 r = await svc("wiki_chunks?select=id&version=eq.v2"); ok((await j(r)).length === 2, "…anche se la versione attiva esiste (2 chunk)");
 r = await rest("wiki_chunks", T.u1, { method: "POST", body: JSON.stringify(wrow("v9", "WIKI:x:0", 0, "intruso")) }); ok(r.status >= 400, `approvato: non può scrivere wiki_chunks (HTTP ${r.status})`);
@@ -127,7 +127,7 @@ ok(r.status === 200 && d.settings && d.settings.open === false && d.settings.eff
 r = await rpcAs("access_status", T.u2); d = await j(r); ok(r.ok && d.approved === false && d.rejected === false, "access_status (JWT vero) per un utente in attesa: non approvato, non rifiutato");
 r = await ragAs(T.u2); d = await j(r); ok(r.status === 403 && d.code === "access_not_approved", `spento: u2 in attesa → 403 (${r.status})`);
 // permessi e validazione
-r = await fn("admin-access", T.u1, { action: "set_open", open: true, duration: "24h" }); ok(r.status === 403, `un medico NON admin non accende l'interruttore (${r.status})`);
+r = await fn("admin-access", T.u1, { action: "set_open", open: true, duration: "24h" }); ok(r.status === 403, `un fisioterapista NON admin non accende l'interruttore (${r.status})`);
 r = await fn("admin-access", null, { action: "set_open", open: true, duration: "24h" }); ok(r.status === 401, `senza login: 401 (${r.status})`);
 const revNow = (await j(await fn("admin-access", T.admin, { action: "list" }))).settings.revision; // revisione VALIDA: a decidere il 400 è la validazione di open/duration
 for (const bad of [{ action: "set_open" }, { action: "set_open", open: true }, { action: "set_open", open: true, duration: "48h" }, { action: "set_open", open: "si", duration: "24h" }]) {
@@ -150,7 +150,7 @@ r = await rest("patients", T.u2, { method: "POST", body: JSON.stringify({ id: "p
 r = await rest("patients?select=id", T.u2); ok((await j(r)).length === 1, "aperto: u2 rilegge il proprio paziente");
 r = await rest("patients?select=id", T.u1); d = await j(r); ok(d.every((p) => p.id !== "po-" + tag), "aperto: gli altri utenti NON vedono il paziente di u2");
 // un RIFIUTATO resta fuori anche con l'accesso aperto
-const u6 = await mkUser(`medico6-${tag}@test.it`); const T6 = await login(u6.email);
+const u6 = await mkUser(`fisio6-${tag}@test.it`); const T6 = await login(u6.email);
 r = await fn("admin-access", T.admin, { action: "reject", userId: u6.id }); ok(r.status === 200, "rifiuta u6");
 r = await ragAs(T6); d = await j(r); ok(r.status === 403 && d.code === "access_not_approved", `aperto: il rifiutato resta fuori dalle funzioni (${r.status})`);
 r = await rpcAs("access_status", T6); d = await j(r); ok(d.approved === false && d.rejected === true, "aperto: access_status del rifiutato → rifiutato");

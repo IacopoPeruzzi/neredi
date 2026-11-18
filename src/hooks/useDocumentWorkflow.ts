@@ -287,15 +287,15 @@ export function useDocumentWorkflow(ctx: DocumentWorkflowCtx) {
         if (newFiles.length > 0) {
           progress("Analisi documenti con AI...");
           // Già in fase validation così i documenti compaiono man mano che sono pronti
-          // (il medico può iniziare a leggerli/validarli mentre gli altri si analizzano).
+          // (il fisioterapista può iniziare a leggerli/validarli mentre gli altri si analizzano).
           if (isCurrent()) setPhase("validation");
           try {
             const patientId = patientsAndSessions.currentPatientDbId;
             // L'indicizzazione RAG (index-document) NON avviene qui: avviene alla
             // VALIDAZIONE del documento (handleToggleValidation), sul testo che include
-            // le eventuali correzioni del medico. Indicizzare qui il testo grezzo
+            // le eventuali correzioni del fisioterapista. Indicizzare qui il testo grezzo
             // pre-validazione significherebbe portare nel RAG (e quindi in chat, come
-            // "CONTESTO RILEVANTE PRIORITARIO") una formulazione che il medico può ancora
+            // "CONTESTO RILEVANTE PRIORITARIO") una formulazione che il fisioterapista può ancora
             // correggere — la chat comunque non è raggiungibile finché tutti i documenti
             // non sono validati, quindi non serve un indice provvisorio nel frattempo.
             await PdfPipeline.analyzeDocuments(
@@ -492,7 +492,7 @@ export function useDocumentWorkflow(ctx: DocumentWorkflowCtx) {
         // «Da capo» NON passa la cache (nuova estrazione/OCR); «riusa» e «mancanti» ripartono dal testo già letto/completato.
         // onFullText aggiorna solo la cache testo: la pipeline resetta isValidated a false (src/lib/pdf/index.ts), quindi il
         // documento tornerà per forza in validazione e l'indicizzazione RAG avverrà lì (handleToggleValidation), sul testo fuso
-        // coi parametri che il medico avrà confermato/corretto — non qui, altrimenti finirebbe nell'indice il testo grezzo
+        // coi parametri che il fisioterapista avrà confermato/corretto — non qui, altrimenti finirebbe nell'indice il testo grezzo
         // appena riestratto, non ancora rivisto da nessuno.
         if (cached && mode === "missing") persistFullText(fileId, cached.text); // il testo completato va salvato; nel riuso non è cambiato
         const [result] = await PdfPipeline.analyzeDocuments(
@@ -510,7 +510,7 @@ export function useDocumentWorkflow(ctx: DocumentWorkflowCtx) {
             ...(cached ? { getCachedText: async () => cached!.text, getCachedExtraction: () => cached!.extraction } : {}),
             // «Guardando le pagine» (T5.14): l'AI riceve anche l'immagine delle pagine scelte, insieme al testo.
             ...(imagePages ? { getImagePages: () => imagePages } : {}),
-            // Riletture chieste dal medico: l'OCR delle pagine scansionate usa il modello più capace.
+            // Riletture chieste dal fisioterapista: l'OCR delle pagine scansionate usa il modello più capace.
             ocrModel: MODEL_PDF_IMAGE_REANALYZE,
           },
         );
@@ -603,7 +603,7 @@ export function useDocumentWorkflow(ctx: DocumentWorkflowCtx) {
   // evitando la stale-closure del setState asincrono di toggleValidation.
   //
   // Cap della porzione di TESTO ORIGINALE inviata a index-document (l'header coi dati
-  // validati dal medico resta sempre integro, non è soggetto a questo cap). La edge
+  // validati dal fisioterapista resta sempre integro, non è soggetto a questo cap). La edge
   // function indicizza al massimo INDEX_MAX_CHUNKS chunk da INDEX_CHUNK_CHARS char
   // (supabase/functions/index-document/index.ts: MAX_CHUNKS, CHUNK_CHARS) — oltre quella
   // soglia il testo in più viene comunque scartato lato server. Troncare qui evita di
@@ -613,7 +613,7 @@ export function useDocumentWorkflow(ctx: DocumentWorkflowCtx) {
   const INDEX_CHUNK_CHARS = 1200;
   const INDEX_TEXT_CAP = INDEX_MAX_CHUNKS * INDEX_CHUNK_CHARS;
   // «Prosegui senza questo documento» (D2/T6.1): un documento NON letto si esclude dalla conversazione, con una nota facoltativa del
-  // medico. Come la validazione, è una decisione esplicita: si salva SUBITO la sessione. La nota non viene mai indicizzata.
+  // fisioterapista. Come la validazione, è una decisione esplicita: si salva SUBITO la sessione. La nota non viene mai indicizzata.
   const handleSetExclusion = useCallback(
     (fileId: string, excluded: boolean, note?: string) => {
       const cur = documents.documentsData.find((d) => d.fileId === fileId);
@@ -657,7 +657,7 @@ export function useDocumentWorkflow(ctx: DocumentWorkflowCtx) {
 
       // Indicizzazione RAG SOLO alla validazione (non prima, non ad ogni singola
       // modifica di campo): a questo punto i parametri riflettono le correzioni del
-      // medico. Fondiamo il testo grezzo del documento con un blocco dei parametri
+      // fisioterapista. Fondiamo il testo grezzo del documento con un blocco dei parametri
       // validati, così i chunk RAG (e quindi ciò che la chat riceve come "CONTESTO
       // RILEVANTE PRIORITARIO") portano la versione corretta, non quella originale
       // dell'estrazione automatica. Se il documento viene DE-validato non tocchiamo
@@ -705,7 +705,7 @@ export function useDocumentWorkflow(ctx: DocumentWorkflowCtx) {
           const fullText =
             (await documents.getCachedDocumentText(fileId)) ?? validatedDoc.extractedText ?? "";
           const header =
-            `[DATI VALIDATI DAL MEDICO — fanno fede su eventuali formulazioni divergenti nel testo originale sotto]\n${validatedItemsText}\n\n` +
+            `[DATI VALIDATI DAL FISIOTERAPISTA — fanno fede su eventuali formulazioni divergenti nel testo originale sotto]\n${validatedItemsText}\n\n` +
             `[TESTO ORIGINALE DEL DOCUMENTO]\n`;
           // Il taglio si decide sul testo originale; poi si maschera tutto quello che parte (e il confronto di copertura usa lo stesso testo mascherato).
           const forIndex = (t: string) => (nameMask ? nameMask.mask(t, { noAlias: true }) : t); // in archivio il nome non porta alias: dipenderebbero dai file della sessione

@@ -48,7 +48,7 @@ export const MODEL_PDF_TEXT = envModel("VITE_MODEL_PDF_TEXT", "gemini-2.5-flash-
 // OCR pagine-immagine: default a lite (requisito prodotto: flash-lite ovunque). flash-lite
 // supporta input multimodale; per i rari scan di bassa qualità si può alzare via env.
 export const MODEL_PDF_IMAGE = envModel("VITE_MODEL_PDF_IMAGE", "gemini-2.5-flash-lite");
-// OCR nelle RILETTURE chieste dal medico («Ri-analizza» da capo o guardando le pagine, «Rileggi pagine mancanti»): modello più capace, costa
+// OCR nelle RILETTURE chieste dal fisioterapista («Ri-analizza» da capo o guardando le pagine, «Rileggi pagine mancanti»): modello più capace, costa
 // di più per pagina ma la spesa resta limitata ai casi in cui lo si chiede. Provato il 19/10/2026 su referti scansionati con carattere a punti:
 // sigle e segnalazioni H/L più fedeli (vedi docs/CHECKLIST_PASSAGGIO_PROD.md). Va consentito anche in ai-proxy (MODEL_OCR_REANALYZE).
 export const MODEL_PDF_IMAGE_REANALYZE = envModel("VITE_MODEL_PDF_IMAGE_REANALYZE", "gemini-3.8-flash");

@@ -13,7 +13,7 @@ const profile = (email: string) => ({
   id: "user-1",
   email,
   display_name: "Anna Verdi",
-  role: "medico",
+  role: "fisioterapista",
   gemini_mode: null,
   gender: null,
   invite_code: "didi2026",
@@ -43,7 +43,7 @@ describe("App — percorsi principali (smoke)", () => {
     expect(await screen.findByRole("button", { name: "Continua con Google" })).toBeInTheDocument();
   });
 
-  it("con sessione: home coi pazienti dell'utente, niente pulsante Admin per un medico qualunque", async () => {
+  it("con sessione: home coi pazienti dell'utente, niente pulsante Admin per un fisioterapista qualunque", async () => {
     backend();
     render(<App />);
     expect(await screen.findByText("Mario Rossi")).toBeInTheDocument();

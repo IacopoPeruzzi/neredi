@@ -68,7 +68,7 @@ describe("AdminConversations — navigazione utente → paziente → sessione", 
       if (fail[scope as keyof typeof fail]) return jsonResponse({ error: `Errore ${scope}` }, 500);
       if (scope === "patients") return jsonResponse({ patients: [{ id: "p1", patient_name: "Mario Rossi", sessionsCount: 1, updated_at: "2026-05-20T10:00:00Z" }] });
       if (scope === "sessions") return jsonResponse({ sessions: [{ id: "s1", session_name: "Prima visita", updated_at: "2026-05-20T10:00:00Z" }] });
-      if (scope === "session") return jsonResponse({ session: { id: "s1", session_name: "Prima visita", messages: [{ text: "Domanda del medico" }, { text: "[[PERSONA: CASE COACH]]\nRisposta **clinica** ![t](https://evil.example/p.png)" }] } });
+      if (scope === "session") return jsonResponse({ session: { id: "s1", session_name: "Prima visita", messages: [{ text: "Domanda del fisioterapista" }, { text: "[[PERSONA: CASE COACH]]\nRisposta **clinica** ![t](https://evil.example/p.png)" }] } });
       return jsonResponse({ folder: null });
     });
     vi.stubGlobal("fetch", spy);
@@ -81,7 +81,7 @@ describe("AdminConversations — navigazione utente → paziente → sessione", 
     await user.click(screen.getByText("Anna Verdi"));
     await user.click(await screen.findByText("Mario Rossi"));
     await user.click(await screen.findByText("Prima visita"));
-    expect(await screen.findByText("Domanda del medico")).toBeInTheDocument();
+    expect(await screen.findByText("Domanda del fisioterapista")).toBeInTheDocument();
     expect(screen.getByText("clinica").tagName).toBe("STRONG");
     expect(screen.queryByText(/\[\[PERSONA/)).not.toBeInTheDocument();
     expect(document.querySelector("img")).toBeNull(); // T6.6: nessuna immagine remota nel pannello admin

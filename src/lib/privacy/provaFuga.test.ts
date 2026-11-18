@@ -52,7 +52,7 @@ describe.each(CASI)("prova di fuga — $nome", (c) => {
     const body = mask.maskContents({
       model: "gemini-3.8-flash",
       contents: [{ role: "user", parts: [{ text: payload(c).join("\n") }, { inlineData: { mimeType: "image/jpeg", data: "QUJD" } }] }],
-      config: { systemInstruction: { parts: [{ text: `Stai assistendo il medico per ${c.nome}` }] } },
+      config: { systemInstruction: { parts: [{ text: `Stai assistendo il fisioterapista per ${c.nome}` }] } },
     });
     const json = fold(JSON.stringify(body));
     for (const v of c.vietati) expect(json, `«${v}» nel corpo JSON`).not.toContain(v);

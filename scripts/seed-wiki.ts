@@ -38,11 +38,11 @@ interface WikiRow {
   title: string;
   content: string;
   category: string;
-  role: 'medico' | 'both';
+  role: 'fisioterapista' | 'both';
   source_path: string;
 }
 
-// Articoli in wiki/ condivisi (es. medicina di genere) — normalmente wiki/ è role='medico',
+// Articoli in wiki/ condivisi (es. medicina di genere) — normalmente wiki/ è role='fisioterapista',
 // questi vengono promossi a 'both'.
 const BOTH_ROLE_SLUGS = new Set([
   'gender-medicine-5ws-rule',
@@ -57,7 +57,7 @@ const BOTH_ROLE_SLUGS = new Set([
   'cardiovascular-disease-transgender',
 ]);
 
-function readFolder(folderName: string, category: string, role: 'medico' | 'both'): WikiRow[] {
+function readFolder(folderName: string, category: string, role: 'fisioterapista' | 'both'): WikiRow[] {
   const folderPath = path.join(ROOT, folderName);
   if (!fs.existsSync(folderPath)) {
     console.warn(`⚠️  Cartella non trovata: ${folderPath}`);
@@ -83,7 +83,7 @@ function readFolder(folderName: string, category: string, role: 'medico' | 'both
 async function seed() {
   console.log('🌱  Avvio seed wiki...\n');
 
-  const medicalRows = readFolder('wiki', 'Wiki Medica', 'medico');
+  const medicalRows = readFolder('wiki', 'Wiki Medica', 'fisioterapista');
 
   const allRows = medicalRows;
   console.log(`📄  Trovati ${allRows.length} articoli`);

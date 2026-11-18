@@ -22,7 +22,7 @@ BEGIN
     new.raw_user_meta_data->>'name',
     split_part(new.email,'@',1)
   );
-  v_role := COALESCE(new.raw_user_meta_data->>'role','medico');
+  v_role := COALESCE(new.raw_user_meta_data->>'role','fisioterapista');
   v_gender := new.raw_user_meta_data->>'gender';
   v_invite_code := new.raw_user_meta_data->>'invite_code';
 

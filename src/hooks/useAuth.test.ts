@@ -8,9 +8,9 @@ const OLD = "2025-01-01T00:00:00Z";
 
 const profile = (extra: Record<string, unknown> = {}) => ({
   id: "user-1",
-  email: "medico@test.it",
+  email: "fisio@test.it",
   display_name: "Anna",
-  role: "medico",
+  role: "fisioterapista",
   gemini_mode: null,
   gender: null,
   created_at: OLD,
@@ -47,7 +47,7 @@ describe("useAuth — ripristino della sessione", () => {
   it("con sessione: carica il profilo con colonne esplicite", async () => {
     profileReads(profile());
     const { result } = await mounted();
-    expect(result.current.user).toMatchObject({ id: "user-1", role: "medico", display_name: "Anna" });
+    expect(result.current.user).toMatchObject({ id: "user-1", role: "fisioterapista", display_name: "Anna" });
     expect(result.current.user).not.toHaveProperty("gemini_mode"); // #14: la modalità Gemini non esiste più
     expect(fake.queries[0]).toMatchObject({ table: "profiles", columns: PROFILE_COLS, filters: [["eq", "id", "user-1"]] });
   });
@@ -62,7 +62,7 @@ describe("useAuth — ripristino della sessione", () => {
     expect(result.current.user).toMatchObject({ id: "user-1", display_name: "Anna Verdi", gender: "NB" });
   });
 
-  it("profilo con un ruolo diverso da medico: non entra, accesso revocato subito e messaggio generico", async () => {
+  it("profilo con un ruolo diverso da fisioterapista: non entra, accesso revocato subito e messaggio generico", async () => {
     profileReads(profile({ role: "altro" }));
     const { result } = await mounted();
     expect(result.current.user).toBeNull();
@@ -94,17 +94,17 @@ describe("useAuth — auto-recovery del profilo mancante", () => {
     const { result } = await mounted();
     expect(writes()[0]).toMatchObject({
       op: "upsert",
-      payload: { id: "user-1", email: "anna@test.it", display_name: "Anna R.", role: "medico", gender: "F" },
+      payload: { id: "user-1", email: "anna@test.it", display_name: "Anna R.", role: "fisioterapista", gender: "F" },
       options: { onConflict: "id" },
     });
-    expect(result.current.user?.role).toBe("medico");
+    expect(result.current.user?.role).toBe("fisioterapista");
   });
 
-  it("senza metadata: nome dalla email, ruolo medico", async () => {
+  it("senza metadata: nome dalla email, ruolo fisioterapista", async () => {
     fake.session = { access_token: "t", user: { id: "user-1", email: "mario@test.it" } as never };
     profileReads(null, profile());
     await mounted();
-    expect(writes()[0].payload).toMatchObject({ display_name: "mario", role: "medico", gender: null });
+    expect(writes()[0].payload).toMatchObject({ display_name: "mario", role: "fisioterapista", gender: null });
   });
 });
 
@@ -140,7 +140,7 @@ describe("useAuth — azioni", () => {
     expect(fake.client.auth.signOut).toHaveBeenCalled();
     expect(result.current.user).toBeNull();
 
-    fake.session = { access_token: "t", user: { id: "user-1", email: "medico@test.it" } };
+    fake.session = { access_token: "t", user: { id: "user-1", email: "fisio@test.it" } };
     await act(async () => fake.authListeners[0]("SIGNED_IN", fake.session));
     expect(result.current.user).not.toBeNull();
     await act(async () => fake.authListeners[0]("SIGNED_OUT", null));

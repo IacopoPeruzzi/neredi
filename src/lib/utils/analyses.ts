@@ -79,7 +79,7 @@ type EligibilityFields = Pick<DocumentAnalysis, "isValidated" | "excluded">;
 /** Un documento entra nella conversazione SOLO se è validato (e non escluso). Un documento nuovo resta fuori finché non lo si valida. */
 export const isEligible = (d: EligibilityFields): boolean => !!d.isValidated && !d.excluded;
 
-/** Per «Avvia chat»: il documento è stato deciso dal medico (validato o escluso con consapevolezza). */
+/** Per «Avvia chat»: il documento è stato deciso dal fisioterapista (validato o escluso con consapevolezza). */
 export const isResolved = (d: EligibilityFields): boolean => !!d.isValidated || !!d.excluded;
 
 export const eligibleDocuments = <T extends EligibilityFields>(docs: T[]): T[] => docs.filter(isEligible);
@@ -100,7 +100,7 @@ export function itemsForModel<T extends object>(items: T[]): Array<Omit<T, "orig
 }
 
 /**
- * Correzione di un campo da parte del medico (#31). Alla PRIMA modifica salva i valori di prima in `original` (mai sovrascritto dalle
+ * Correzione di un campo da parte del fisioterapista (#31). Alla PRIMA modifica salva i valori di prima in `original` (mai sovrascritto dalle
  * successive); se i tre campi tornano uguali all'originale, `original` si toglie. Le voci aggiunte a mano (`manual`) non hanno un originale.
  * Per i dati vecchi (senza marcatori) l'«originale» è il valore prima della prima correzione in questa sessione di lavoro, non necessariamente quello dell'AI.
  */

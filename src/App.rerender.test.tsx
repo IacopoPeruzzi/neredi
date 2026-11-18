@@ -43,7 +43,7 @@ beforeEach(() => {
     if (c.table === "access_requests" && c.op === "select") return { data: { approved: true, rejected_at: null } };
     if (c.table === "rpc:access_status") return { data: { approved: true, rejected: false } };
     if (c.table === "profiles" && c.op === "select") {
-      return { data: { id: "u1", email: "anna@test.it", display_name: "Anna", role: "medico", gemini_mode: null, gender: null, created_at: "2025-01-01T00:00:00Z", updated_at: "2025-01-01T00:00:00Z" } };
+      return { data: { id: "u1", email: "anna@test.it", display_name: "Anna", role: "fisioterapista", gemini_mode: null, gender: null, created_at: "2025-01-01T00:00:00Z", updated_at: "2025-01-01T00:00:00Z" } };
     }
     if (c.table === "patients" && c.op === "select") return { data: [{ id: "p1", patient_name: "Mario Rossi", anonymizer_patient_id: "PZ-001" }] };
     if (c.table === "sessions" && c.op === "select") return c.single ? { data: SESSION } : { data: [{ id: "s1", patient_id: "p1", updated_at: "2025-02-01T00:00:00Z" }] };

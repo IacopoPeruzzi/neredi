@@ -11,8 +11,8 @@ CREATE TABLE IF NOT EXISTS public.wiki_articles (
   updated_at timestamptz DEFAULT now()
 );
 
-COMMENT ON TABLE public.wiki_articles IS 'Knowledge base statica: wiki medica + wiki_legal. Filtrata per role (medico|avvocato|both).';
-COMMENT ON COLUMN public.wiki_articles.role IS 'medico | avvocato | both. Default both (visibile a entrambi i profili utente).';
+COMMENT ON TABLE public.wiki_articles IS 'Knowledge base statica: wiki medica + wiki_legal. Filtrata per role (fisioterapista|avvocato|both).';
+COMMENT ON COLUMN public.wiki_articles.role IS 'fisioterapista | avvocato | both. Default both (visibile a entrambi i profili utente).';
 
 CREATE INDEX IF NOT EXISTS idx_wiki_articles_role ON public.wiki_articles (role);
 

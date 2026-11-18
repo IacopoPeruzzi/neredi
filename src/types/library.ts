@@ -1,4 +1,4 @@
-// Types relativi alla libreria wiki (articoli medici).
+// Types relativi alla libreria wiki (articoli della libreria).
 
 export interface LibraryItem {
   id: string;

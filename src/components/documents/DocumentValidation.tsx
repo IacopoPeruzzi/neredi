@@ -737,7 +737,7 @@ function ParametersPane({
         ) : (
           <>
             {/* Stato: documento validato. Non è un pulsante — è una conferma che resta
-                visibile finché il medico non decide consapevolmente di andare avanti
+                visibile finché il fisioterapista non decide consapevolmente di andare avanti
                 (pulsante sotto) o di tornare indietro ("Annulla validazione"). */}
             <div className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[14px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
               <Check className="w-4 h-4" />

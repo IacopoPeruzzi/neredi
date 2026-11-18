@@ -23,13 +23,13 @@ import { KnowledgeMapModal } from "./library/KnowledgeMapModal";
 import type { useUI } from "@/hooks/useUI";
 import type { User } from "@/types";
 
-const medico = { id: "u", email: "anna@test.it", display_name: "Anna Verdi", role: "medico" } as User;
+const fisio = { id: "u", email: "anna@test.it", display_name: "Anna Verdi", role: "fisioterapista" } as User;
 
 describe("Sidebar", () => {
   function setup(overrides: Partial<ComponentProps<typeof Sidebar>> = {}, sidebarOpen = true) {
     const ui = { isLeftSidebarOpen: sidebarOpen, toggleLeftSidebar: vi.fn() } as unknown as ReturnType<typeof useUI>;
     const props = {
-      user: medico,
+      user: fisio,
       currentPatientDbId: "p1",
       patientLabel: "Mario Rossi",
       phase: "validation" as const,
@@ -91,7 +91,7 @@ import { PHASE_LABELS as PHASE } from "@/config/constants";
 describe("Header", () => {
   function setup(isAdmin: boolean) {
     const props = {
-      user: medico,
+      user: fisio,
       patientName: "Mario Rossi",
       isAdmin,
       onLogout: vi.fn(),

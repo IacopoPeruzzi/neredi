@@ -34,7 +34,7 @@ const CHAT_MODEL = Deno.env.get("MODEL_CHAT") ?? "gemini-3.1-flash-lite";
 // il primo sospetto è questo. Alternativa GA: gemini-3.5-flash.
 const FALLBACK_FULL_MODEL = Deno.env.get("MODEL_FALLBACK_FULL") ?? "gemini-3-flash-preview";
 const LAST_RESORT_MODEL = Deno.env.get("MODEL_LAST_RESORT") ?? "gemini-2.5-pro";
-// OCR delle riletture chieste dal medico («Ri-analizza»): modello più capace e più caro, OPZIONALE. Richiedibile dal client, ma se il gateway
+// OCR delle riletture chieste dal fisioterapista («Ri-analizza»): modello più capace e più caro, OPZIONALE. Richiedibile dal client, ma se il gateway
 // non lo conosce o non risponde si ripiega sulla scala di sempre (vedi _shared/models.ts). Si cambia (o si spegne, mettendo il primario) con il secret.
 const OCR_REANALYZE_MODEL = Deno.env.get("MODEL_OCR_REANALYZE") ?? "gemini-3.8-flash";
 const MODEL_CFG: ModelConfig = { primary: PRIMARY_MODEL, chat: CHAT_MODEL, fallbackFull: FALLBACK_FULL_MODEL, lastResort: LAST_RESORT_MODEL, ocrReanalyze: OCR_REANALYZE_MODEL };

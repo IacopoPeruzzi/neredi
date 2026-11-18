@@ -94,7 +94,7 @@ function backend() {
           id: uid,
           email: USERS[uid].email,
           display_name: USERS[uid].name,
-          role: "medico",
+          role: "fisioterapista",
           gemini_mode: null,
           gender: null,
           invite_code: "didi2026",
@@ -336,7 +336,7 @@ const ANALYSIS = (fileId: string, fileName: string) => ({
   summary: "sintesi",
   data: [],
   isValidated: false,
-  docType: { tipo: "medico", sottotipo: "referto", confidenza: 0.9 },
+  docType: { tipo: "fisioterapista", sottotipo: "referto", confidenza: 0.9 },
 });
 const sessionUpdates = () => fake.queries.filter((q) => q.table === "sessions" && q.op === "update");
 const sessionIdOf = (q: QueryCall) => q.filters.find((f) => f[0] === "eq" && f[1] === "id")?.[2];
@@ -513,11 +513,11 @@ describe("F08 — analisi documentale in volo dopo il cambio di paziente", () =>
     }, 15000);
 
     it("un'analisi tardiva non sostituisce l'analisi già validata dall'utente nella sessione di origine", async () => {
-      // Il medico aveva già validato (e corretto) questo documento nella sessione di Mario; la sua ri-analisi arriva in ritardo.
+      // Il fisioterapista aveva già validato (e corretto) questo documento nella sessione di Mario; la sua ri-analisi arriva in ritardo.
       const fileId = (analyze.fn.mock.calls[0][0] as Array<{ id: string }>)[0].id;
       store.store.set(marioSessionId, {
         ...store.store.get(marioSessionId),
-        documents_data: [{ ...ANALYSIS(fileId, "Referto.pdf"), summary: "corretta dal medico", isValidated: true }],
+        documents_data: [{ ...ANALYSIS(fileId, "Referto.pdf"), summary: "corretta dal fisioterapista", isValidated: true }],
       });
       await analysis.finish();
       await act(async () => {
@@ -528,7 +528,7 @@ describe("F08 — analisi documentale in volo dopo il cambio di paziente", () =>
 
       const saved = (store.store.get(marioSessionId) as { documents_data: Array<{ summary: string; isValidated: boolean }> }).documents_data;
       expect(saved).toHaveLength(1);
-      expect(saved[0]).toMatchObject({ summary: "corretta dal medico", isValidated: true });
+      expect(saved[0]).toMatchObject({ summary: "corretta dal fisioterapista", isValidated: true });
     }, 15000);
 
     it("se la scrittura nella sessione di origine fallisce l'analisi resta in memoria e viene riconsegnata (e salvata) alla riapertura", async () => {
@@ -850,7 +850,7 @@ describe("F08 — risposta della chat arrivata dopo il cambio di paziente", () =
 // ─── T5.7 — «Rileggi pagine mancanti» ──────────────────────────────────────────────────────────────────────────────
 describe("Rileggi pagine mancanti (T5.7)", () => {
   const REPORT = { pagesTotal: 4, textPages: 2, ocrPages: 1, failedPages: [2], skippedPages: [] as number[] };
-  const DOC = { fileId: "f-old", fileName: "Vecchio.pdf", summary: "sintesi parziale", data: [], isValidated: false, docType: { tipo: "medico", sottotipo: "referto", confidenza: 0.9 }, extraction: REPORT };
+  const DOC = { fileId: "f-old", fileName: "Vecchio.pdf", summary: "sintesi parziale", data: [], isValidated: false, docType: { tipo: "fisioterapista", sottotipo: "referto", confidenza: 0.9 }, extraction: REPORT };
   const SESSION = {
     id: "sess-m-1",
     patient_id: "p1",
@@ -1066,7 +1066,7 @@ function leavePrevented(): boolean {
 
 describe("Ri-analizza: riuso del testo già letto", () => {
   const TEXT = "[Pagina 1]\nuno\n\n[Pagina 2 (OCR)]\ndue";
-  const base = { fileId: "f-old", fileName: "Vecchio.pdf", summary: "sintesi", data: [], isValidated: false, docType: { tipo: "medico", sottotipo: "referto", confidenza: 0.9 } };
+  const base = { fileId: "f-old", fileName: "Vecchio.pdf", summary: "sintesi", data: [], isValidated: false, docType: { tipo: "fisioterapista", sottotipo: "referto", confidenza: 0.9 } };
   const session = (doc: Record<string, unknown>, file: Record<string, unknown> = { name: "Vecchio.pdf", mimeType: "application/pdf" }) => ({
     id: "sess-m-1", patient_id: "p1", patient_name: "Mario Rossi", session_name: null, messages: [], documents_data: [doc],
     files: [{ id: "f-old", data: "", previewUrl: "", driveFileId: "drive-old", status: "success", ...file }],
@@ -1191,7 +1191,7 @@ describe("Ri-analizza: riuso del testo già letto", () => {
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Rileggi da capo (OCR)" }));
     await waitFor(() => expect(analyze.fn).toHaveBeenCalledTimes(1));
     expect(optsOf().getCachedText).toBeUndefined();
-    expect((optsOf() as { ocrModel?: string }).ocrModel).toBe(MODEL_PDF_IMAGE_REANALYZE); // riletture chieste dal medico: OCR col modello più capace
+    expect((optsOf() as { ocrModel?: string }).ocrModel).toBe(MODEL_PDF_IMAGE_REANALYZE); // riletture chieste dal fisioterapista: OCR col modello più capace
     expect((optsOf() as { nameMask?: { mask: (t: string) => string } | null }).nameMask?.mask("Mario Rossi")).toBe("[PAZIENTE_PZ-001]"); // anche la rilettura non invia il nome del paziente
   }, 20000);
 
@@ -1294,7 +1294,7 @@ describe("Ri-analizza: riuso del testo già letto", () => {
 
 // ─── reanalyzeDocument ────────────────────────────────────────────────────────────────────────────────────────────
 describe("reanalyzeDocument", () => {
-  const OLD_DOC = { fileId: "f-old", fileName: "Vecchio.pdf", summary: "sintesi originale", data: [], isValidated: false, docType: { tipo: "medico", sottotipo: "referto", confidenza: 0.9 } };
+  const OLD_DOC = { fileId: "f-old", fileName: "Vecchio.pdf", summary: "sintesi originale", data: [], isValidated: false, docType: { tipo: "fisioterapista", sottotipo: "referto", confidenza: 0.9 } };
   const MARIO_WITH_DOC = {
     id: "sess-m-1",
     patient_id: "p1",
@@ -1393,12 +1393,12 @@ describe("reanalyzeDocument", () => {
     await openPatient(user, "Luisa Gialli");
     await screen.findByText("Trascina qui i documenti");
 
-    store.store.set("sess-m-1", { ...store.store.get("sess-m-1"), documents_data: [{ ...OLD_DOC, summary: "corretta dal medico", isValidated: true }] });
+    store.store.set("sess-m-1", { ...store.store.get("sess-m-1"), documents_data: [{ ...OLD_DOC, summary: "corretta dal fisioterapista", isValidated: true }] });
     await analysis.finish();
     await act(async () => {
       await new Promise((r) => setTimeout(r, 100));
     });
-    expect(storedDocs()[0]).toMatchObject({ summary: "corretta dal medico", isValidated: true });
+    expect(storedDocs()[0]).toMatchObject({ summary: "corretta dal fisioterapista", isValidated: true });
   }, 15000);
 });
 
@@ -2143,7 +2143,7 @@ describe("Citazioni cliccabili (T4.7)", () => {
 
 // ─── Documento non letto: «prosegui senza» (D2/T6.1) ───────────────────────────────────────────────────────────────────
 describe("Documento non letto: esclusione dalla conversazione", () => {
-  const failed = { fileId: "f-old", fileName: "Rotto.pdf", summary: "[Analisi non riuscita: x]", data: [], isValidated: false, hasError: true, failedAttempts: 2, docType: { tipo: "medico", sottotipo: "non classificato", confidenza: 0 } };
+  const failed = { fileId: "f-old", fileName: "Rotto.pdf", summary: "[Analisi non riuscita: x]", data: [], isValidated: false, hasError: true, failedAttempts: 2, docType: { tipo: "fisioterapista", sottotipo: "non classificato", confidenza: 0 } };
   const session = {
     id: "sess-m-1", patient_id: "p1", patient_name: "Mario Rossi", session_name: null, messages: [], documents_data: [failed],
     files: [{ id: "f-old", name: "Rotto.pdf", mimeType: "application/pdf", data: "", previewUrl: "", driveFileId: "drive-old", status: "success" }],
@@ -2367,7 +2367,7 @@ describe("Attesa dell'analisi con un documento già presente (segnalazione del 1
   afterEach(() => analysis.releaseAll());
 
   it("il paziente ha già un documento e se ne carica uno nuovo: durante l'analisi NON si vedono i dati del vecchio; al risultato si vedono quelli del nuovo", async () => {
-    const old = { fileId: "f-old", fileName: "Vecchio.pdf", summary: "SINTESI-VECCHIO", data: [{ id: "o1", category: "Esami", value: "VALORE-VECCHIO", source: "" }], isValidated: false, docType: { tipo: "medico", sottotipo: "referto", confidenza: 0.9 } };
+    const old = { fileId: "f-old", fileName: "Vecchio.pdf", summary: "SINTESI-VECCHIO", data: [{ id: "o1", category: "Esami", value: "VALORE-VECCHIO", source: "" }], isValidated: false, docType: { tipo: "fisioterapista", sottotipo: "referto", confidenza: 0.9 } };
     installSessionStore([{
       id: "sess-m-1", patient_id: "p1", patient_name: "Mario Rossi", session_name: null, messages: [], documents_data: [old],
       files: [{ id: "f-old", name: "Vecchio.pdf", mimeType: "application/pdf", data: "", previewUrl: "", driveFileId: "drive-old", status: "success" }],

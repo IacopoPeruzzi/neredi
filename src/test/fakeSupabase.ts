@@ -166,7 +166,7 @@ export const fake = {} as FakeSupabase;
 export function resetFakeSupabase() {
   fake.queries = [];
   fake.respond = () => undefined;
-  fake.session = { access_token: "test-token", user: { id: "user-1", email: "medico@test.it" } };
+  fake.session = { access_token: "test-token", user: { id: "user-1", email: "fisio@test.it" } };
   fake.authListeners = [];
   fake.client = makeClient(fake);
 }

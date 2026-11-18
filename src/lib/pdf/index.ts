@@ -122,7 +122,7 @@ export interface OcrProgress {
   // Se ritorna true fra un batch e l'altro, l'OCR si ferma e restituisce il testo
   // parziale: serve a non proseguire su un documento che l'utente ha eliminato.
   shouldAbort?: () => boolean;
-  // Modello per la trascrizione delle pagine scansionate. Assente = quello di sempre (MODEL_PDF_IMAGE). Lo si imposta solo nelle riletture chieste dal medico.
+  // Modello per la trascrizione delle pagine scansionate. Assente = quello di sempre (MODEL_PDF_IMAGE). Lo si imposta solo nelle riletture chieste dal fisioterapista.
   ocrModel?: string;
 }
 
@@ -452,7 +452,7 @@ const IMAGE_DOCUMENT_INSTRUCTION =
 // Le pagine sono rese a scala 2.5: ogni JPEG è pesante, e senza un tetto un documento
 // pieno di moduli saturerebbe il contesto multimodale e il costo in token. Il tetto
 // però NON può cadere sulle tabelle di sensibilità: perdere una pagina di modulo è
-// un'omissione che il medico vede in validazione (una casella spuntata che manca),
+// un'omissione che il fisioterapista vede in validazione (una casella spuntata che manca),
 // perdere un antibiogramma è un'affermazione sbagliata che sembra giusta.
 // Quindi: gli antibiogrammi prendono quello che serve, i moduli riempiono il resto.
 // Pagine allegate come immagine per UNA chiamata di estrazione (anche «Ri-analizza guardando le pagine»: i gruppi si spezzano per rispettarlo).
@@ -473,7 +473,7 @@ const SUSCEPTIBILITY_INSTRUCTION =
   "- Se una riga non è leggibile con certezza, scrivi esplicitamente 'non leggibile' per " +
   "quel farmaco invece di ipotizzarne lo stato.";
 
-/** Istruzione per le pagine allegate su richiesta del medico: dice quali pagine sono e come leggerle INSIEME al testo. */
+/** Istruzione per le pagine allegate su richiesta del fisioterapista: dice quali pagine sono e come leggerle INSIEME al testo. */
 function forcedImagesInstruction(pages: number[]): string {
   return (
     `Le immagini allegate, nell'ordine, sono le pagine ${pages.join(", ")} del documento, mostrate perché il testo estratto può aver perso la struttura ` +
@@ -504,7 +504,7 @@ function buildExtractionPrompt(
   promptText = `Analizza il seguente documento medico:
 ${body}
 
-Obiettivo 1: Scrivi una "Sintesi Clinica" discorsiva (max 3-4 frasi) che riassuma il contenuto rilevante per un medico.
+Obiettivo 1: Scrivi una "Sintesi Clinica" discorsiva (max 3-4 frasi) che riassuma il contenuto rilevante per un fisioterapista.
 Obiettivo 2: Estrai SOLO i dati clinici RILEVANTI nelle categorie: Anamnesi, Sintomi, Esami, Terapie, Parametri Vitali, Diagnosi, Interventi_Pregressi, Intervento_Proposto.
 
 REGOLE DI SINTESI (importante — evita la frammentazione eccessiva):
@@ -513,7 +513,7 @@ REGOLE DI SINTESI (importante — evita la frammentazione eccessiva):
 - Per le tabelle di esami: una voce per pannello/gruppo, con tutti i valori del pannello (regola «VALORI COMPLETI»).
 - Ometti dati anagrafici, intestazioni e ripetizioni. Per gli ALTRI tipi di dato (non esami con valori numerici né parametri vitali) ometti anche i dettagli ridondanti.
 - Indicativamente: per un referto breve 3-8 voci totali; per una cartella complessa al massimo ~15-20.
-- ECCEZIONE alla sintesi per TERAPIE, ESAMI e PARAMETRI VITALI: una voce per OGNI farmaco (nome, dose, via, orari), una per OGNI esame o accertamento (un pannello di laboratorio resta UNA voce con i suoi valori), una per OGNI rilevazione di parametri vitali (data/ora con tutti i valori misurati insieme). Non raggrupparli in un'unica voce: il medico li valida uno per uno. Il numero indicativo di voci qui sopra non si applica a questi tre tipi di dato.
+- ECCEZIONE alla sintesi per TERAPIE, ESAMI e PARAMETRI VITALI: una voce per OGNI farmaco (nome, dose, via, orari), una per OGNI esame o accertamento (un pannello di laboratorio resta UNA voce con i suoi valori), una per OGNI rilevazione di parametri vitali (data/ora con tutti i valori misurati insieme). Non raggrupparli in un'unica voce: il fisioterapista li valida uno per uno. Il numero indicativo di voci qui sopra non si applica a questi tre tipi di dato.
 
 VALORI COMPLETI DI ESAMI E PARAMETRI VITALI (regola di sicurezza clinica: prevale sulle regole di sintesi qui sopra):
 - Di OGNI esame con valori numerici (es. emocromo, funzionalità renale, elettroliti, coagulazione, esami strumentali) e di OGNI rilevazione di parametri vitali riporta TUTTI i valori presenti nel documento, NORMALI COMPRESI. Ciascun valore con il nome della sigla, il numero e l'unità di misura esattamente come scritti, e con la segnalazione del documento se c'è (H, L, alto, basso, asterisco).
@@ -631,7 +631,7 @@ export interface AnalyzeOptions {
   // Chiamato quando un documento è stato analizzato → permette di mostrarlo SUBITO
   // nella UI (streaming) senza attendere il completamento di tutti i documenti.
   onDocumentAnalyzed?: (result: DocumentAnalysis) => void;
-  // Modello per l'OCR delle pagine scansionate (e delle immagini singole) di QUESTA analisi. Assente = MODEL_PDF_IMAGE. Lo usano solo le riletture chieste dal medico.
+  // Modello per l'OCR delle pagine scansionate (e delle immagini singole) di QUESTA analisi. Assente = MODEL_PDF_IMAGE. Lo usano solo le riletture chieste dal fisioterapista.
   ocrModel?: string;
   // Nome del paziente da non inviare all'AI nel testo (classificazione, estrazione, sintesi). Le immagini delle pagine NON si possono mascherare.
   nameMask?: NameMask | null;
@@ -859,7 +859,7 @@ async function extractFromText(file: FileData, textContent: string, cancelled: (
       );
     }
 
-    // Pagine richieste dal medico («guardando le pagine»): vengono prima (fino al tetto), poi le automatiche che avanzano nel budget.
+    // Pagine richieste dal fisioterapista («guardando le pagine»): vengono prima (fino al tetto), poi le automatiche che avanzano nel budget.
     // Senza pagine richieste il percorso è ESATTAMENTE quello di sempre.
     const forcedSel = forcedPages.slice(0, MAX_PAGE_IMAGES);
     const forcedSet = new Set(forcedSel);
@@ -874,7 +874,7 @@ async function extractFromText(file: FileData, textContent: string, cancelled: (
         // sui moduli senza pagine di modulo inviterebbe il modello a cercarle nel testo.
         const rendered = new Set(pageImages.map((img) => img.pageNum));
         if (forcedSel.length > 0) {
-          // Il medico ha chiesto di guardare le pagine: se anche UNA non si riesce a preparare NON si prosegue in silenzio.
+          // Il fisioterapista ha chiesto di guardare le pagine: se anche UNA non si riesce a preparare NON si prosegue in silenzio.
           const missing = forcedSel.filter((n) => !rendered.has(n));
           if (missing.length > 0) throw new Error(`Impossibile preparare le immagini delle pagine richieste (${formatPageRanges(missing)}).`);
           imageInstructions.push(forcedImagesInstruction(pageImages.map((img) => img.pageNum)));
@@ -1076,7 +1076,7 @@ export async function analyzeDocuments(
         if (cancelled()) break;
         if (runGroups.length > 1) opts.onAnalysisProgress?.(file.name, i, runGroups.length);
         const forcedHere = forced.filter((p) => !attached.has(p) && pagesInGroup(runGroups[i]).includes(p));
-        // Il medico ha chiesto di rileggere guardando le pagine: i gruppi con immagini allegate usano il modello migliore scelto per le riletture.
+        // Il fisioterapista ha chiesto di rileggere guardando le pagine: i gruppi con immagini allegate usano il modello migliore scelto per le riletture.
         const model = forcedHere.length > 0 ? opts.ocrModel : undefined;
         parsedList.push(await extractFromText(file, runGroups[i], cancelled, forcedHere, forced.length > 0 ? attached : undefined, model, opts.nameMask));
       }

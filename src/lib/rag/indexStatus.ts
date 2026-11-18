@@ -1,4 +1,4 @@
-// T6.3 — Stato dell'indicizzazione per la ricerca nei documenti (RAG), visibile al medico invece del silenzio.
+// T6.3 — Stato dell'indicizzazione per la ricerca nei documenti (RAG), visibile al fisioterapista invece del silenzio.
 // L'indicizzazione può fallire, oppure coprire solo l'inizio di un documento molto lungo (tetto di chunk/caratteri): in entrambi i
 // casi i DATI VALIDATI restano comunque nel contesto della chat, ma il testo non coperto non è ritrovabile dalla ricerca.
 

@@ -56,7 +56,7 @@ export function useAuth() {
             id: userId,
             email: sbUser.email ?? null,
             display_name: displayName,
-            role: "medico",
+            role: "fisioterapista",
             gender,
           },
           { onConflict: "id" },
@@ -74,8 +74,8 @@ export function useAuth() {
 
       if (!data) return null;
 
-      // L'app è solo per medici: un profilo con un altro ruolo (account creati in passato) non entra.
-      if (data.role !== "medico") {
+      // L'app è solo per fisioterapisti: un profilo con un altro ruolo (account creati in passato) non entra.
+      if (data.role !== "fisioterapista") {
         // Accesso revocato SUBITO nello stato dell'app; il logout vero parte dopo, fuori dalla callback di
         // onAuthStateChange (attenderlo qui dentro può bloccarsi sul lock del client) e un suo errore non riapre l'accesso.
         setUser(null);
@@ -89,7 +89,7 @@ export function useAuth() {
         id: data.id,
         email: data.email ?? undefined,
         display_name: data.display_name ?? undefined,
-        role: "medico",
+        role: "fisioterapista",
         gender: data.gender ?? undefined,
         created_at: data.created_at ?? undefined,
         updated_at: data.updated_at ?? undefined,
@@ -141,7 +141,7 @@ export function useAuth() {
   // Login/registrazione con Google via Supabase OAuth.
   // Una sola chiamata gestisce sia login che signup: se l'utente non esiste
   // viene creato automaticamente. Il trigger handle_new_user crea il profilo
-  // con display_name da raw_user_meta_data.full_name e role='medico' come default.
+  // con display_name da raw_user_meta_data.full_name e role='fisioterapista' come default.
   const signInWithGoogle = useCallback(async () => {
     setAuthLoading(true);
     setAuthError(null);
