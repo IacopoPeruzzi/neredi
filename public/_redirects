@@ -1,0 +1,9 @@
+# Cloudflare Pages — routing SPA.
+# Gli asset con hash (/assets/*) NON devono cadere nel fallback SPA: se un chunk
+# non esiste (es. richiesto da una index.html in cache dopo un nuovo deploy) deve
+# tornare un 404 reale, non index.html (che darebbe l'errore "MIME type text/html"
+# sul module script). Il client intercetta il fallimento e ricarica (vedi main.tsx).
+/assets/*  /assets/:splat  404
+
+# Tutte le altre route servono la SPA.
+/*  /index.html  200

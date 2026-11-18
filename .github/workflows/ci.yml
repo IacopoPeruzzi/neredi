@@ -1,0 +1,73 @@
+# CI/CD Pipeline — DiDi
+# A ogni push e pull request su main, due job in parallelo:
+#   - typecheck-and-build: tsc + build di produzione;
+#   - unit-test: suite Vitest con coverage. Se la coverage scende sotto le soglie
+#     di vite.config.ts (test.coverage.thresholds) il job fallisce.
+# Il report HTML della coverage si scarica dagli artifact del run.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typecheck-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify dist exists
+        run: test -d dist && test -f dist/index.html && echo "Build OK"
+
+  unit-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test con coverage (soglie in vite.config.ts)
+        run: npm run test:coverage
+
+      - name: Report coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14
+          # Se si rilancia il job ("Re-run failed jobs"), sovrascrive il report del
+          # tentativo precedente invece di fallire per nome artifact già esistente.
+          overwrite: true
+          if-no-files-found: ignore

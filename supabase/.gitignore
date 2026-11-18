@@ -1,0 +1,4 @@
+# Local Deno cache per le edge functions (rigenerato al deploy)
+.deno/
+# Local vite/node_modules nelle edge functions (non usati ma per sicurezza)
+node_modules/

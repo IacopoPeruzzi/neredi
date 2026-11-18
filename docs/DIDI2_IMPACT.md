@@ -1,0 +1,57 @@
+# Impatto delle modifiche su DiDi Lovable 2
+
+**DiDi 2 (`didi-lovable-2`) non viene toccato.** Condivide con DiDi 1 lo stesso Supabase (Auth, tabelle, Edge Function), Drive e il bridge AI,
+quindi alcune modifiche al backend possono cambiarne il comportamento. Regola (decisione del 13/10/2026): **ogni task che tocca backend condiviso o
+contratti dati aggiunge una riga qui**, con l'effetto su DiDi 2 e **cosa servirebbe per renderlo di nuovo funzionante**. Nessuna di queste azioni
+si esegue senza una tua richiesta esplicita.
+
+| Quando | Task | Cosa cambia per DiDi 2 | Cosa servirebbe per farlo funzionare | Stato |
+|---|---|---|---|---|
+| 14/10/2026 | Rimozione della Edge Function `process-pdf-chunk` (e dei file client mai usati) | **Nessuno**: verificato in sola lettura che in `didi-lovable-2` nessun codice raggiungibile la chiama (`largePdfAnalysis.ts` è solo ri-esportato dal barrel, le sue funzioni hanno 0 chiamanti). Nel repository di DiDi 1 la cartella è cancellata; **resta deployata** sul progetto Supabase finché non esegui `supabase functions delete process-pdf-chunk --project-ref iydnkedpgsmsjlylvgjv` (azione tua, non dell'agente). | Nulla. Se un giorno servisse: `git revert` del commit di rimozione e nuovo `supabase functions deploy process-pdf-chunk`. Le colonne di `patient_documents` che la function usava restano nello schema. | rimossa dal repo; **da cancellare dal progetto Supabase** |
+| 14/10/2026 | T4.9 — nuova Edge Function `delete-patient-data` (cancellazione reale di Drive + indice RAG + testi del paziente) | **Nessuno**: è un endpoint NUOVO; non modifica funzioni, policy o tabelle esistenti e DiDi 2 non la chiama. DiDi 2 continua a eliminare i pazienti come prima (solo dal database, file su Drive e chunk RAG restano). | Nulla per farlo funzionare. Se si volesse la stessa cancellazione reale anche in DiDi 2: far chiamare `delete-patient-data` prima del DELETE su `patients`. Guida di attivazione per la responsabile: [`deploy-delete-patient-data.md`](deploy-delete-patient-data.md). | scritta e rivista; **da attivare a mano** (prima la funzione, poi il publish del frontend) |
+| 14/10/2026 | T5.10 — `index-document`: i chunk che precedono il primo marcatore di pagina (intestazione dei dati validati) hanno `page_start/page_end = null` invece di «pagina 1» | **Nessuno** funzionale: stessa API; le citazioni di DiDi 2 su quei chunk perdono il numero di pagina (prima sbagliato). | Nulla. | scritta; **da rideployare** (insieme a T5.12 se possibile) |
+| 14/10/2026 | T6.3 — `index-document` risponde anche `indexedUntil` e `totalChars` | **Nessuno**: campi in più nella risposta, ignorati da chi non li legge. | Nulla. | scritta; **da rideployare** insieme a T5.10 |
+| 15/10/2026 | Migrazione `20261015000020_document_chunks_sequence_grant.sql`: `GRANT USAGE` sulla sequenza `document_chunks_id_seq` a `authenticated` | **Nessuno**: concede un permesso in più, non ne toglie; DiDi 2 usa la service role per questa tabella. | `REVOKE USAGE ON SEQUENCE public.document_chunks_id_seq FROM authenticated;` (solo se `index-document` tornasse alla service role). | scritta; **da applicare a mano prima del rideploy** |
+| (previsto) | Fase 7 — accesso con tabella `access_requests` | Le policy RLS e le Edge Function useranno `is_approved()`: gli utenti di DiDi 2 devono essere approvati (il backfill approva tutti gli utenti **esistenti** alla data della migrazione; i nuovi no). Il suo flusso con codice invito e `check-invite` non funzionerebbe più: non conosce la schermata d'attesa. | Portare in DiDi 2 la schermata d'attesa e rimuovere il codice invito (stesso lavoro di T7.1/T7.6), oppure aggiungere manualmente le righe di approvazione. | previsto |
+| 16/10/2026 | T7.7 — `check-invite` resa inerte (risponde sempre ok, niente cancellazioni) | Se DiDi 2 la chiamasse, non riceverà più revoche di account: nessun malfunzionamento, ma il suo controllo del codice invito non esiste più. | Nulla (l'accesso è governato da `access_requests`). | scritta; **da deployare** |
+| 16/10/2026 | T7.9 — nuova Edge Function `admin-access` (decisioni sulle richieste di accesso) | Il codice di DiDi 2 non cambia, ma le **decisioni** prese da qui (approva/rifiuta/revoca) modificano `access_requests`, che è condivisa: revocare o rifiutare un utente che usa anche DiDi 2 gli nega l'accesso anche lì (con la parte 2 attiva). Cancellare la function non annulla le decisioni già salvate. | Per ridare l'accesso: «Approva» dalla scheda o `update access_requests` dal Table Editor. | scritta; **da deployare** |
+| (previsto) | Switch provider AI Lovable/Gemini (`AI_PROVIDER`) | Con `AI_PROVIDER=lovable` (default) nessun cambiamento. Con `gemini` anche DiDi 2 userebbe la chiave Gemini (stesso `ai-proxy`). | Nulla: usa lo stesso backend. | previsto |
+| (previsto) | Correzioni di sicurezza S3–S5 (RAG, indicizzazione, Drive) | Stesse API; nessun cambio di contratto atteso. Le richieste legittime di DiDi 2 restano valide. | Nulla, salvo test di regressione manuale. | previsto |
+| (previsto) | S6 — policy wiki (scrittura solo admin) | La modifica della wiki da DiDi 2 per utenti non admin smette di funzionare. | Disattivare la modifica wiki nella UI di DiDi 2. | previsto |
+| 15/10/2026 | T5.12 — `index-document`: embedding a gruppi da 100 (prima oltre 100 chunk NON si indicizzava), contesti a gruppi da 20 con limite di tempo, sostituzione dell'indice in un'unica scrittura (non più «cancella poi inserisci»), scritture col JWT dell'utente (RLS) invece della service role (S4) | **Nessuno** per l'uso normale: stessa API e stessi campi della risposta (+`indexedUntil`/`totalChars`). Un `document_id` già indicizzato da un altro utente darebbe un errore di RLS (in pratica non succede: gli id sono per utente). | Nulla. | scritta e provata offline; **da rideployare** (una volta sola, con T5.10 e T6.3) |
+| 27/10/2026 | Ricerca web (`ai-proxy`, ramo grounding): il payload nativo passa da `toGroundedPayload` (solo campi noti a Gemini; `reasoning` non inoltrato) | **Nessuno negativo**: prima la ricerca web con `reasoning` nella config rispondeva 400 (Unknown name reasoning); ora funziona. Campi di config sconosciuti vengono scartati invece di far fallire la richiesta. | Nulla. Rollback: redeploy di `ai-proxy` dalla versione precedente (`git revert` del merge). | scritta e provata offline; **da rideployare** |
+| (previsto) | S7 — niente `RAISE LOG` con nomi paziente | Nessun effetto funzionale. | Nulla. | previsto |
+
+Formato di un nuovo inserimento: `data · task · effetto su DiDi 2 · azione necessaria · stato (previsto/applicato)`.
+
+## Wiki in sola lettura (S6, 14/10/2026) — migrazione `20261014000010_wiki_sola_lettura.sql`
+- **Cosa cambia**: `wiki_articles` non è più scrivibile da `authenticated` (policy «auth write wiki» eliminata, INSERT/UPDATE/DELETE/TRUNCATE revocati). `SELECT` invariato.
+- **Effetto su DiDi 2** (stesso database): le letture della wiki continuano; qualunque modifica/aggiunta/cancellazione di articoli da quell'app (se esiste) fallisce con errore di permesso.
+- **Per farlo funzionare di nuovo** (solo se DiDi 2 deve poter scrivere): rollback in `docs/deploy-wiki-sola-lettura.md` §4 (riapre la scrittura a ogni utente loggato: sconsigliato), oppure meglio una policy ristretta a un ruolo admin.
+
+## Fase 7 — `access_requests` (T7.2 parte 1, 15/10/2026)
+- La migrazione `20261015000030_access_requests.sql` aggiunge un trigger su `auth.users` che crea una richiesta «in attesa» per **ogni nuovo utente**, anche di DiDi 2, e approva (backfill) tutti gli utenti esistenti. Da sola non blocca nessuno.
+- Dopo la parte 2 (RLS + Edge Function con `is_approved()`), un nuovo utente di DiDi 2 non approvato non potrà usare il backend condiviso finché l'admin non lo approva. Per farlo funzionare: approvarlo nella tabella.
+
+### Fase 7, parte 2 — RLS e controllo nelle Edge Function (T7.4/T7.5, scritta, non applicata)
+
+Dopo `20261015000040_access_enforcement.sql` e il deploy delle 8 funzioni (`ai-proxy`, `embed`, `contextualize`, `index-document`, `rag-search`, `drive-upload`, `drive-download`, `drive-delete`) un utente **non approvato** non legge né scrive pazienti/sessioni/documenti/chunk e riceve 403 dalle funzioni. DiDi 2 usa lo stesso backend: i suoi utenti esistenti sono approvati dal backfill, i **nuovi** utenti di DiDi 2 restano in attesa finché l'admin non li approva (Table Editor su `access_requests`). Per far funzionare di nuovo DiDi 2 senza approvazione: rollback in fondo alla migrazione (ripristina le policy) e rideploy delle funzioni nella versione precedente.
+
+### S3 e S11 — `rag-search` e `drive-delete` (corretti nel repository, da rideployare)
+
+- `rag-search` non usa più la service role: RPC e chiamata a `embed` passano dal JWT dell'utente. Un chiamante che chieda i chunk di un paziente non suo riceve zero risultati (prima li leggeva). DiDi 2, se usa `rag-search` con un `patientId` di un altro utente (es. dati condivisi), non li vedrà più.
+- `drive-delete` cancella solo file sotto `DiDi_Next/{userId}/{paziente}/` (403 altrimenti, 502 se Drive non risponde). Se DiDi 2 cancella file con un'altra struttura di cartelle o con un altro utente, l'operazione verrà rifiutata: servirebbe allineare il percorso o usare una funzione dedicata.
+- `drive-download` (S5): scarica solo file sotto `DiDi_Next/{userId}/` dell'utente chiamante (404 altrimenti, 502 se Drive non risponde). Costo: 3-4 letture di metadati alla prima apertura di un file (poi in cache per isolate). Stesso effetto su DiDi 2 se usa percorsi diversi.
+
+### Fase 6b — RAG sulla wiki (`20261016000050_wiki_chunks.sql`, `rag-search`, scritto, non applicato)
+- Migrazione **additiva**: tabelle `wiki_chunks` e `wiki_index_state` e funzione `match_wiki_chunks`. Non tocca `wiki_articles` né `document_chunks`: DiDi 2 non ne è influenzato.
+- `rag-search` accetta il campo opzionale `includeWiki`: chi non lo manda (DiDi 2) riceve la stessa risposta di prima. Il rideploy è comunque lo stesso delle correzioni S3/Fase 7.
+- Per rimettere la situazione com'era: rollback in fondo alla migrazione; la chat ignora una wiki senza risultati.
+
+### T7.12 — interruttore «accesso aperto» (`20261016000060_access_open_switch.sql`, `admin-access`, scritto, non applicato)
+- Migrazione additiva: tabella `access_settings` (una riga, **spenta**), `is_approved()` riscritta (con l'interruttore spento restituisce **lo stesso risultato di prima** per ogni utente: provato con test SQL), nuove funzioni `access_open()`, `access_status()`, `set_access_open()`.
+- **Effetto su DiDi 2**: nessuno finché l'interruttore è spento. Se un admin lo accende, **anche gli utenti di DiDi 2** (stesso backend) risultano approvati (tranne i rifiutati): è lo stesso database.
+- Per rimettere le cose com'erano: rollback in fondo alla migrazione (riporta `is_approved()` al corpo della parte 1).
+
+## ai-proxy: modello OCR per le riletture (19/10/2026)
+`ai-proxy` consente ora anche `MODEL_OCR_REANALYZE` (default `gemini-3.8-flash`) fra i modelli richiedibili, e se quel modello non risponde (anche con un errore NON transitorio, p.es. modello sconosciuto al gateway) prova la scala di sempre invece di fallire. Additivo: DiDi 2 non lo richiede, quindi non cambia nulla per lui; il comportamento delle altre richieste (primario, chat, scala di escalation) è invariato. Per spegnerlo: secret `MODEL_OCR_REANALYZE` = modello primario. Logica in `supabase/functions/_shared/models.ts` (provata offline).

@@ -1,0 +1,34 @@
+node_modules/
+dist/
+
+# env — MAI committare file con chiavi vere
+.env
+.env.*
+.env.local
+.env.production
+.env.development
+!.env.example
+
+# agent_base — conoscenza interna dell'AI
+agent_base/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Build output
+*.log
+*.tsbuildinfo
+*.local
+
+# Supabase CLI
+supabase/.temp/
+
+# test
+coverage/
+playwright-report/
+test-results/
+.sqltest*
