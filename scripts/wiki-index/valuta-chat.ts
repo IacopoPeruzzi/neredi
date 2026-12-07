@@ -128,7 +128,7 @@ async function embed(texts: string[]): Promise<number[][]> {
     const usd = (3 * batch.reduce((n, t) => n + embedTokensUpperBound(t), 0) * priceEmbed) / 1e6; // ×3: copre i tentativi ripetuti di embedTexts sugli errori transitori
     if (!budget.canAffordUsd(usd)) throw new SafeError("tetto di spesa raggiunto negli embedding");
     try {
-      out.push(...(await embedTexts(batch, { apiKey, fetchImpl, retries: 0 }))); // nessun tentativo ripetuto: un 5xx potrebbe essere addebitato, si ferma
+      out.push(...(await embedTexts(batch, { fetchImpl, retries: 0 }))); // nessun tentativo ripetuto: un 5xx potrebbe essere addebitato, si ferma
     } catch (e) {
       // mai il corpo della risposta remota (potrebbe contenere testo): solo il codice di stato
       throw new SafeError(`embedding fallito (stato ${/\b[1-5]\d\d\b/.exec(String((e as Error).message))?.[0] ?? "?"})`);

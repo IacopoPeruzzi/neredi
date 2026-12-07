@@ -42,7 +42,8 @@ export interface CallGeminiOptions {
 
 export interface CallGeminiResult {
   text: string;
-  keyUsed: "free" | "billing";
+  /** Provenienza della risposta: "local" per il modello locale di NeReDi ("free"/"billing" erano le chiavi Gemini di DiDi). */
+  keyUsed: string;
   inputTokens: number;
   outputTokens: number;
 }

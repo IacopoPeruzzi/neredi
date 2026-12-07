@@ -1,22 +1,45 @@
-# RAG sulla wiki (Fase 6b) — come si prepara l'indice
+# RAG sulla wiki di NeReDi — come si prepara l'indice
 
-Tutto parte dal tuo terminale; **nessuno di questi passi lo lancia un agente**. La chiave non va in nessun file.
+Tutto parte dal tuo terminale, sul PC con il modello locale; **nessuno di questi passi lo lancia un agente**. Nessuna chiave in nessun file.
 
-0. **Prova di compatibilità (PRIMA di indicizzare tutto)**: `npx tsx scripts/wiki-index/compat.ts --dry` poi, con `export GEMINI_API_KEY=…` e `export DIDI_ACCESS_TOKEN=…` (istruzioni in testa al file), `npx tsx scripts/wiki-index/compat.ts`. Fa UNA sola richiesta a Lovable (3 testi, ~330 token) e una a Gemini; se i vettori non risultano compatibili (✘) NON si indicizza la wiki. Una seconda chiamata a Lovable è bloccata salvo `--again`.
-1. `npx tsx scripts/wiki-index/build.ts --dry` — solo conteggi (nessuna rete).
-2. `export GEMINI_API_KEY="..."` poi `npx tsx scripts/wiki-index/build.ts` — calcola gli embedding con la tua chiave
-   (gemini-embedding-001, nessun task_type, 3072 valori tagliati ai primi 1024: stessa ricetta del gateway Lovable).
-   Salva `didi-lovable-1-external-material/didi-wiki-index/index.json` (cartella accanto al repository, fuori da Git; spostabile con `DIDI_MATERIAL_DIR`). Salva un checkpoint dopo ogni gruppo da 50 chunk: se si interrompe, rilanciarlo riprende da lì.
-3. `npx tsx scripts/wiki-index/calibra.ts "domanda generica 1" "domanda 2" …` — mostra i chunk più vicini con la somiglianza coseno,
-   per scegliere la soglia (secret `RAG_WIKI_MIN_SIMILARITY`; default 0,70, calibrato il 15/10/2026). **Solo domande generiche, mai dati di pazienti.**
+## Come funziona (come in DiDi)
+La stessa wiki finisce nel database due volte, con due script che leggono i file con **le stesse regole** (`source.ts` + `src/lib/wiki/kb.ts`):
+- `scripts/seed-wiki.ts` → `wiki_articles`: articoli interi per la libreria, il grafo e l'apertura degli articoli citati in chat;
+- `build.ts` + `publish.ts` → `wiki_chunks`: chunk con embedding, a versioni, per il RAG. In chat `rag-search` incorpora la domanda una volta,
+  prende i chunk della wiki sopra soglia (al massimo 3) e la chat li passa al modello come «[RIFERIMENTI DALLA WIKI DI LIBRERIA]»; il modello
+  cita `[Titolo]`, che le citazioni rendono cliccabile perché coincide con il titolo dell'articolo in libreria.
+
+**Sorgenti** (`paths.ts`): il vault `wiki_neredi/wiki` accanto al repository (`NEREDI_WIKI_DIR` per spostarlo; sottocartelle comprese, solo le
+pagine con il tag `fisioterapia`) e la cartella `wiki/` del repository (articoli di metodologia ereditati da DiDi). Id = `wiki-` + nome del file
+normalizzato; titolo = nome della pagina (regola di DiDi per i nomi `in-minuscolo-con-trattini`); categoria = cartella del vault. Due pagine con
+lo stesso id fermano tutto. Frontmatter tolto; nel testo per il RAG i `[[link]]` diventano testo e i callout etichette.
+
+**Embedding** (`embed.ts`, stesso client dell'Edge Function `embed`): modello locale con API compatibile OpenAI (`/v1/embeddings`).
+Predefiniti: `NEREDI_EMBED_URL=http://localhost:11434/v1` (Ollama), `NEREDI_EMBED_MODEL=bge-m3` (1024 valori, come le colonne pgvector).
+Domande della chat, documenti del paziente e wiki devono usare **lo stesso modello**: sull'Edge Function sono i secret `LOCAL_EMBED_URL`,
+`LOCAL_EMBED_MODEL`. Un modello con un'altra dimensione viene rifiutato.
+
+## Passi
+0. Modello acceso sul PC, es. `ollama pull bge-m3` (Ollama espone l'API compatibile OpenAI su `http://localhost:11434/v1`).
+1. `npx tsx scripts/wiki-index/build.ts --dry` — solo conteggi per categoria (nessuna rete).
+2. `npx tsx scripts/wiki-index/build.ts` — calcola gli embedding e salva `neredi-msk-external-material/wiki-index/index.json` (cartella accanto al
+   repository, fuori da Git; spostabile con `NEREDI_MATERIAL_DIR`). Checkpoint ogni 50 chunk: se si interrompe, rilanciarlo riprende da lì.
+   Gli embedding si riusano solo se testo **e modello** sono gli stessi.
+3. `npx tsx scripts/wiki-index/calibra.ts "domanda generica 1" "domanda 2" …` — mostra i chunk più vicini con la somiglianza coseno, per
+   scegliere la soglia (secret `RAG_WIKI_MIN_SIMILARITY`). **Da rifare**: il valore predefinito 0,70 era tarato su Gemini e sulla wiki
+   medica in inglese di DiDi; con bge-m3 e testi italiani la scala cambia. Solo domande generiche, mai dati di pazienti.
 4. Dopo aver applicato la migrazione `20261016000050_wiki_chunks.sql`: `export SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...` poi
    `npx tsx scripts/wiki-index/publish.ts` (prova a secco) e `... --apply`. I chunk nuovi restano invisibili finché il puntatore
    non si sposta; se qualcosa fallisce prima, la ricerca continua a usare l'indice precedente.
-5. Rideploy di `rag-search` e publish del frontend.
+5. Libreria: `npx tsx scripts/seed-wiki.ts` (prova a secco) e `... --apply`.
+6. Deploy di `embed` e `rag-search` (secret sopra) e publish del frontend.
 
-Per cambiare la wiki: modificare i file in `wiki/`, rifare i passi 2 e 4 (cambia la versione, la vecchia viene ripulita).
+Per cambiare la wiki: modificare i file, rifare i passi 2, 4 e 5 (cambia la versione). Le versioni vecchie si ripuliscono con
+`npx tsx scripts/wiki-index/publish.ts --prune`, da sola, senza altre pubblicazioni in corso. `seed-wiki.ts` aggiorna e aggiunge ma non
+cancella: un articolo rinominato o tolto resta in `wiki_articles` finché non lo si elimina a mano.
 
-Le versioni vecchie non si cancellano da sole (due pubblicazioni insieme potrebbero togliersi l'indice a vicenda). Per ripulirle: `npx tsx scripts/wiki-index/publish.ts --prune`, da sola, senza altre pubblicazioni in corso (se non c'è una versione attiva non cancella nulla).
+> Le prove sotto (`prova-chat.ts`, `valuta-chat.ts`) usano il modello locale per gli embedding ma **ancora Gemini per generare le risposte**
+> e casi clinici di medicina generale: vanno riviste quando sarà collegato il modello locale della chat.
 
 ## Prova della chat con la wiki (locale, chiave Gemini, casi sintetici)
 `npx tsx scripts/wiki-index/prova-chat.ts` — solo ricerca (4 casi inventati, quali chunk entrerebbero con la soglia di produzione).

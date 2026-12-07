@@ -1,6 +1,6 @@
 // Conversione contents Gemini-native → messages OpenAI-chat.
-// Modulo PURO: nessuna chiave, nessun endpoint. Importabile sia dalle edge
-// function esterne (che costruiscono i messages) sia dal bridge llm-gateway.
+// Modulo PURO: nessuna chiave, nessun endpoint. Lo usa ai-proxy per passare dal formato del frontend (Gemini)
+// a quello dell'API compatibile OpenAI del modello locale.
 
 export type OpenAIContentPart =
   | { type: "text"; text: string }
@@ -28,9 +28,9 @@ export function extractSystemText(systemInstruction: unknown): string {
 // - role "model" → "assistant"; qualsiasi altro → "user".
 // - part.text → { type:"text" }.
 // - part.inlineData con mime image/* → { type:"image_url", data URL base64 }.
-// - part.inlineData non-immagine (es. application/pdf) → NON supportato dal
-//   gateway: viene degradato a un segnaposto testuale (il chiamante dovrebbe già
-//   inviare testo estratto, non PDF binari).
+// - part.inlineData non-immagine (es. application/pdf) → NON supportato dall'API
+//   compatibile OpenAI: viene degradato a un segnaposto testuale (il frontend manda
+//   già testo estratto o pagine renderizzate come immagini, non PDF binari).
 export function geminiContentsToMessages(
   contents: unknown,
   systemInstruction?: unknown,
@@ -68,7 +68,7 @@ export function geminiContentsToMessages(
         } else {
           content.push({
             type: "text",
-            text: `[Allegato ${mime} non inoltrabile al gateway: fornire il testo estratto lato client]`,
+            text: `[Allegato ${mime} non inoltrabile al modello: fornire il testo estratto lato client]`,
           });
         }
       }

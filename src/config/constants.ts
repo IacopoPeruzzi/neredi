@@ -11,7 +11,12 @@ export const GEMINI_BRIDGE_EMAILS: readonly string[] = [
 // Email che ha accesso completo alla dashboard admin (oltre alle funzionalità normali).
 export const ADMIN_EMAIL = "iacopo.peruzzi90@gmail.com";
 
-// ── Modelli Gemini, configurabili da .env (VITE_MODEL_*) ─────────────────────
+// ── Modelli, configurabili da .env (VITE_MODEL_*) ─────────────────────────────
+//
+// NeReDi (07/12/2026): l'AI gira su un MODELLO LOCALE. Questi nomi Gemini restano solo come ETICHETTE del compito che il frontend manda ad
+// ai-proxy: il server sceglie il modello locale vero (supabase/functions/_shared/models.ts) — chat se l'etichetta è MODEL_CHAT (secret
+// MODEL_CHAT, stesso valore), modello con visione se la richiesta contiene immagini, altrimenti il modello di base. Le note sotto su costi
+// e scale di modelli valgono per DiDi.
 //
 // REGOLA PRODOTTO: gemini-2.5-flash-lite è il modello dei task meccanici (PDF, OCR),
 // dove il volume di token è alto e il lavoro è meccanico: lì è il più economico.

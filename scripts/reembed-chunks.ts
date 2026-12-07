@@ -1,28 +1,22 @@
 #!/usr/bin/env tsx
-// Script one-shot: RI-EMBEDDA tutti i chunk RAG esistenti (document_chunks) con
-// il nuovo modello del Lovable AI Gateway (gemini-embedding-001, 1024 dim).
+// Script one-shot: RI-EMBEDDA tutti i chunk RAG esistenti dei documenti (document_chunks) con il modello LOCALE di embedding.
 //
-// PERCHÉ: prima gli embedding erano bge-m3 (HuggingFace). Cambiando modello lo
-// spazio vettoriale cambia → i vettori vecchi non sono confrontabili con le nuove
-// query. Va rigenerato l'embedding di OGNI chunk una volta sola, dopo il deploy
-// della edge function `embed` aggiornata. content_tsv (BM25) non è toccato.
+// QUANDO: dopo aver cambiato modello di embedding (secret LOCAL_EMBED_MODEL dell'Edge Function `embed`). Cambiando modello lo spazio
+// vettoriale cambia → i vettori vecchi non sono confrontabili con le nuove domande. content_tsv (BM25) non è toccato.
+// Va usato LO STESSO modello dell'Edge Function `embed` e dell'indice della wiki (scripts/wiki-index/build.ts).
 //
-// Eseguire con: npx tsx scripts/reembed-chunks.ts
-//
-// Passa dal BRIDGE llm-gateway (non dal gateway Lovable diretto): la LOVABLE_API_KEY
-// non è disponibile fuori da Lovable Cloud. Lo script chiama il bridge come fanno
-// le edge function, con lo shared secret.
+// Eseguire con: npx tsx scripts/reembed-chunks.ts   (sul PC con il modello locale acceso)
 //
 // Richiede nel .env (o come variabili d'ambiente):
 //   VITE_SUPABASE_URL
 //   SUPABASE_SERVICE_ROLE_KEY   ← Dashboard Supabase → Settings → API → service_role
-//   LLM_BRIDGE_URL              ← URL della function llm-gateway su Lovable Cloud
-//   LLM_BRIDGE_SECRET           ← shared secret del bridge
+// e, se diversi dai predefiniti, NEREDI_EMBED_URL / NEREDI_EMBED_MODEL / NEREDI_EMBED_API_KEY (vedi scripts/wiki-index/embed.ts).
 
 import { createClient } from '@supabase/supabase-js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { config } from 'dotenv';
+import { embedTexts, MODEL as EMBED_MODEL, DIM, BATCH } from './wiki-index/embed';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -30,19 +24,12 @@ config({ path: path.join(ROOT, '.env') });
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? '';
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
-const BRIDGE_URL = process.env.LLM_BRIDGE_URL ?? '';
-const BRIDGE_SECRET = process.env.LLM_BRIDGE_SECRET ?? '';
-const EMBED_MODEL = process.env.RAG_EMBED_MODEL ?? 'google/gemini-embedding-001';
-const DIM = 1024;
-const BATCH = 50; // input per chiamata embeddings
 
-if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !BRIDGE_URL || !BRIDGE_SECRET) {
+if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   console.error(
     '❌  Mancano variabili d\'ambiente. Aggiungi al .env:\n' +
     '      VITE_SUPABASE_URL=https://xxx.supabase.co\n' +
-    '      SUPABASE_SERVICE_ROLE_KEY=eyJ...\n' +
-    '      LLM_BRIDGE_URL=https://<lovable-cloud>/functions/v1/llm-gateway\n' +
-    '      LLM_BRIDGE_SECRET=...'
+    '      SUPABASE_SERVICE_ROLE_KEY=eyJ...'
   );
   process.exit(1);
 }
@@ -61,25 +48,8 @@ function toVectorLiteral(vec: number[]): string {
   return `[${vec.join(',')}]`;
 }
 
-async function embedBatch(inputs: string[]): Promise<number[][]> {
-  const resp = await fetch(BRIDGE_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${BRIDGE_SECRET}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode: 'embed', model: EMBED_MODEL, input: inputs, dimensions: DIM }),
-  });
-  const text = await resp.text();
-  if (!resp.ok) throw new Error(`Bridge embed ${resp.status}: ${text.slice(0, 400)}`);
-  const data = JSON.parse(text);
-  // Il bridge ritorna { embeddings: number[][] } già ordinati.
-  const rows: number[][] = Array.isArray(data?.embeddings) ? data.embeddings : [];
-  return rows.map((e) => {
-    const v = Array.isArray(e) ? e : [];
-    // Difensivo: adegua a DIM se il gateway ignora `dimensions`.
-    if (v.length > DIM) return v.slice(0, DIM);
-    if (v.length < DIM) return [...v, ...new Array(DIM - v.length).fill(0)];
-    return v;
-  });
-}
+// Embedding con il modello locale (stesso client dell'Edge Function `embed`): 1024 valori verificati, nessun adattamento.
+const embedBatch = (inputs: string[]) => embedTexts(inputs, { fetchImpl: (url, init) => fetch(url, init), log: () => {} });
 
 async function main() {
   console.log('🔎  Conteggio chunk da ri-embeddare…');

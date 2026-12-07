@@ -1,35 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { modelLadder, allowedModels, escalationChain, isOptionalModel, type ModelConfig } from "./models";
+import { pickLocalModel, DEFAULT_CHAT_LABEL } from "./models";
 
-const cfg: ModelConfig = { primary: "lite25", chat: "chat31", fallbackFull: "flash3p", lastResort: "pro25", ocrReanalyze: "flash38" };
+const models = { text: "qwen-testo", chat: "qwen-chat", vision: "qwen-vl", contextualize: "qwen-testo" };
 
-describe("modelli di ai-proxy", () => {
-  it("scala senza duplicati; allowlist: l'ultima spiaggia NON è richiedibile, il modello OCR sì", () => {
-    expect(modelLadder(cfg)).toEqual(["lite25", "flash3p", "pro25"]);
-    const a = allowedModels(cfg);
-    expect(a.has("flash38")).toBe(true);
-    expect(a.has("pro25")).toBe(false);
-    expect(a.has("qualunque")).toBe(false);
+describe("pickLocalModel", () => {
+  it("immagini → modello con visione, qualunque etichetta (anche la rilettura OCR)", () => {
+    expect(pickLocalModel("gemini-2.5-flash-lite", true, models)).toBe("qwen-vl");
+    expect(pickLocalModel("gemini-3.8-flash", true, models)).toBe("qwen-vl");
   });
 
-  it("catene: nella scala → i gradini successivi; chat → lei + sopra il primario (invariato)", () => {
-    expect(escalationChain("lite25", cfg)).toEqual(["lite25", "flash3p", "pro25"]);
-    expect(escalationChain("flash3p", cfg)).toEqual(["flash3p", "pro25"]);
-    expect(escalationChain("chat31", cfg)).toEqual(["chat31", "flash3p", "pro25"]);
+  it("etichetta della chat → modello della chat; ogni altra etichetta → modello di base", () => {
+    expect(pickLocalModel(DEFAULT_CHAT_LABEL, false, models)).toBe("qwen-chat");
+    expect(pickLocalModel("gemini-2.5-flash-lite", false, models)).toBe("qwen-testo");
+    expect(pickLocalModel("qualunque", false, models)).toBe("qwen-testo");
   });
 
-  it("modello OCR delle riletture: lui, poi TUTTA la scala compreso il primario (ripiego sul modello di sempre)", () => {
-    expect(escalationChain("flash38", cfg)).toEqual(["flash38", "lite25", "flash3p", "pro25"]);
-  });
-
-  it("è opzionale solo il modello OCR (non quelli della scala né la chat); un errore suo non blocca la catena", () => {
-    expect(isOptionalModel("flash38", cfg)).toBe(true);
-    for (const m of ["lite25", "flash3p", "pro25", "chat31"]) expect(isOptionalModel(m, cfg)).toBe(false);
-  });
-
-  it("se il secret lo fa coincidere con il primario (modo per spegnerlo) non è opzionale e la catena è quella normale", () => {
-    const off = { ...cfg, ocrReanalyze: "lite25" };
-    expect(isOptionalModel("lite25", off)).toBe(false);
-    expect(escalationChain("lite25", off)).toEqual(["lite25", "flash3p", "pro25"]);
+  it("etichetta della chat configurabile", () => {
+    expect(pickLocalModel("chat-x", false, models, "chat-x")).toBe("qwen-chat");
+    expect(pickLocalModel(DEFAULT_CHAT_LABEL, false, models, "chat-x")).toBe("qwen-testo");
   });
 });

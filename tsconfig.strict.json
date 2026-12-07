@@ -2,7 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "strictNullChecks": true, "noImplicitAny": true },
   "include": [
-    "src/lib/utils/**/*.ts", "src/lib/chat/**/*.ts", "src/lib/rag/**/*.ts", "src/lib/ai/**/*.ts",
+    "src/lib/utils/**/*.ts", "src/lib/chat/**/*.ts", "src/lib/rag/**/*.ts", "src/lib/ai/**/*.ts", "src/lib/wiki/**/*.ts",
     "src/config/**/*.ts", "src/types/**/*.ts", "src/integrations/**/*.ts", "src/components/**/*.ts", "src/components/**/*.tsx",
     "src/test/**/*.ts", "src/vite-env.d.ts"
   ],

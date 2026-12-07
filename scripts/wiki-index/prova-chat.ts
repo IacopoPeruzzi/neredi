@@ -18,9 +18,10 @@ import { buildSystemPrompt } from "../../src/lib/ai/prompts";
 import { MODEL_CHAT } from "../../src/config/constants";
 import { WIKI_INDEX_DIR } from "./paths";
 
-const apiKey = process.env.GEMINI_API_KEY ?? "";
-if (!apiKey) { console.error("Manca GEMINI_API_KEY (export nel terminale)."); process.exit(1); }
 const genera = process.argv.includes("--genera");
+// Gli embedding usano il modello locale (embed.ts); la chiave Gemini serve solo per generare le risposte (--genera, da rivedere col modello locale della chat).
+const apiKey = process.env.GEMINI_API_KEY ?? "";
+if (genera && !apiKey) { console.error("Manca GEMINI_API_KEY (export nel terminale): serve solo con --genera."); process.exit(1); }
 const DIR = WIKI_INDEX_DIR;
 // Una sola cartella di output (DIDI_TAG=nuovo → prova-chat-nuovo): prima di cambiare il prompt si salva la serie vecchia, poi si rilancia con un'etichetta.
 const OUT = path.join(DIR, `prova-chat${process.env.DIDI_TAG ? "-" + process.env.DIDI_TAG : ""}`);
@@ -34,7 +35,7 @@ const cases = [
 ];
 
 const fetchImpl: FetchLike = (url, init) => fetch(url, init) as any;
-const qv = await embedTexts(cases.map((c) => c.sintesi + "\n" + c.domanda), { apiKey, fetchImpl });
+const qv = await embedTexts(cases.map((c) => c.sintesi + "\n" + c.domanda), { fetchImpl });
 const threshold = Number(process.env.RAG_WIKI_MIN_SIMILARITY) || DEFAULT_MIN_SIMILARITY;
 console.log(`Soglia ${threshold}. Indice: ${index.chunks.length} chunk.\n`);
 

@@ -19,21 +19,21 @@ export interface GraphLink {
   value?: number;
 }
 
-// Colori per categoria (identici al progetto originale).
+// Colori per categoria: le categorie sono le cartelle della wiki (src/lib/wiki/kb.ts, FOLDER_CATEGORIES) più quelle delle sorgenti.
 const categoryColors: Record<string, string> = {
-  oncologia: "#9333ea",
-  cardiologia: "#ef4444",
-  infettivologia: "#22c55e",
-  nefrologia: "#3b82f6",
-  pneumologia: "#06b6d4",
-  endocrinologia: "#f59e0b",
-  metodologia: "#6366f1",
-  indice: "#000000",
-  generale: "#64748b",
+  Condizioni: "#ef4444",
+  Regioni: "#3b82f6",
+  Concetti: "#22c55e",
+  Fonti: "#f59e0b",
+  "Entità": "#9333ea",
+  Sintesi: "#06b6d4",
+  Metodologia: "#6366f1",
+  Indice: "#000000",
+  Generale: "#64748b",
 };
 
 function colorFor(node: any): string {
-  return categoryColors[node.group] || categoryColors[node.category] || categoryColors.generale;
+  return categoryColors[node.group] || categoryColors[node.category] || categoryColors.Generale;
 }
 
 export default function WikiForceGraph({

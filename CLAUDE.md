@@ -35,8 +35,13 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
   `src/config/nerediPrompt.ts` (`NEREDI_PROMPT`); l'appendice è in `src/lib/ai/prompts.ts`. Non modificare il testo senza una decisione esplicita e senza aggiornare `prompts.test.ts`.
 - **Citazioni:** identiche a DiDi. Documenti caricati `[NomeFile.ext]`, passaggi della libreria `[TITOLO ARTICOLO]`, nessun numero di pagina; la pipeline è in
   `src/lib/chat/citations.ts` (**area fragile**: leggi `docs/legacy/agent_base_legacy/wiki/citations.md` prima di toccarla).
-- **Knowledge Base:** il vault Obsidian è la cartella `wiki/` (regole in [`docs/KB_OBSIDIAN.md`](docs/KB_OBSIDIAN.md)). Restano solo gli articoli di metodologia ereditati da DiDi.
-  L'indicizzazione RAG funziona come in DiDi (`scripts/wiki-index/`); **l'importazione nel database è rimandata**.
+- **Knowledge Base (07/12/2026):** il vault `wiki_neredi/wiki` accanto al repository (solo pagine col tag `fisioterapia`) più la cartella `wiki/` (metodologia ereditata da DiDi);
+  regole in [`docs/KB_OBSIDIAN.md`](docs/KB_OBSIDIAN.md). Libreria e RAG funzionano come in DiDi (`wiki_articles` per libreria/grafo/citazioni, `wiki_chunks` per il RAG), ma le due copie
+  vengono da **un solo lettore** (`scripts/wiki-index/source.ts`, regole in `src/lib/wiki/kb.ts`, usate anche dal grafo in `useWiki.ts`). **L'importazione nel database è rimandata.**
+- **Modello AI locale (decisione del 07/12/2026):** niente Gemini né Lovable; tutta l'AI passa da un modello locale su un PC, con l'API compatibile OpenAI.
+  `ai-proxy` (chat ed estrazione dei documenti, logica in `ai-proxy/core.ts`), `contextualize` ed `embed` usano `_shared/local-llm.ts` e `_shared/local-embed.ts`;
+  il contratto con il frontend è invariato (i nomi Gemini in `src/config/constants.ts` sono solo etichette del compito, `_shared/models.ts`). Tolti `llm-gateway`,
+  `_shared/bridge-client.ts`, `_shared/gemini-native.ts`. Ricerca web non disponibile (501). Secret e punti da verificare al collegamento: [`docs/MODELLO_LOCALE.md`](docs/MODELLO_LOCALE.md).
 - **Database:** esiste un progetto Supabase di NeReDi (`pmgdvnnfnibvirhetqsn`, creato il 18/11/2026), **ancora vuoto**: `src/config/instance.ts`, `supabase/config.toml` e `storageKey` in `external.ts`
   puntano a lui (URL e chiave pubblica non sono segreti). Migrazioni, Edge Function, secret e deploy si applicano **a mano dalla responsabile**: gli agenti non toccano il progetto
   (nessuna connessione al database, nessuna chiave `service_role`, nessuna password in file o chat). Lovable non si usa: le chiamate AI andranno riviste (vedi sotto, «Da decidere»).
@@ -53,7 +58,9 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
 
 ## Da decidere prima di collegare il backend
 
-1. Intelligenza artificiale: in DiDi passa dal ponte `llm-gateway` su Lovable Cloud; senza Lovable le Edge Function (`ai-proxy`, `embed`, `contextualize`, ecc.) vanno riviste per chiamare Gemini direttamente.
+1. Intelligenza artificiale: **decisa e collegata nel codice** (07/12/2026) — modello locale su un PC (vedi §1). Restano: come le Edge Function raggiungono il PC
+   (nel cloud di Supabase `localhost` non basta: indirizzo pubblico protetto con chiave, oppure Supabase sul PC), quali modelli usare (chat, visione, embedding a 1024),
+   la finestra di contesto e la durata massima delle richieste; e cosa fare del pulsante della ricerca web. Dettagli in `docs/MODELLO_LOCALE.md`.
 2. Originali dei documenti: Google Drive dell'amministratore (come DiDi) oppure Supabase Storage (attenzione all'egress del piano Free).
 3. Amministratore: decisa il 18/11/2026 (`iacopo.peruzzi90@gmail.com`), già sostituita in `src/config/constants.ts`, nelle Edge Function `admin-access`, `admin-stats`, `admin-conversations` e in `scripts/local-stack/run.mjs`. Le Edge Function vanno ancora deployate a mano. Il login è solo Google (serve un OAuth client in Supabase Auth).
 
@@ -62,9 +69,8 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
 - **Test:** in questo ambiente 25 test falliscono in `src/App.isolamento.test.tsx` (19) e `src/hooks/useDocuments.test.ts` (6) **anche sulla baseline non modificata**
   (scaricamento da Drive/cache): non dipendono dall'adattamento a NeReDi. Gli altri 1182 passano; tipi e `lint:strict` passano.
 - **Riferimenti residui a DiDi** (da adattare quando servono, non ora): il nome «DiDi» resta solo in qualche commento nel codice (nell'interfaccia è già «NeReDi»); `package.json` (nome pacchetto);
-  prompt duplicati nelle Edge Function (`contextualize`, `process-pdf-chunk`) e in `src/lib/pdf/` (estrazione documenti, lessico medico generale); categorie di medicina generale in
-  `src/hooks/useWiki.ts`; `scripts/wiki-index/compat.ts`
-  (punta al backend di DiDi) e `src/test/safety.test.ts` (URL di DiDi usati come bersagli del blocco di rete); `AI-ACT-CONTEXT.md` e `AI-ACT-REPORT.md` (analisi dell'AI Act fatta per DiDi, da riscrivere); in `docs/` i dettagli (ID progetto, date, misure) dei documenti ereditati.
+  prompt duplicati in `contextualize` e in `src/lib/pdf/` (estrazione documenti, lessico medico generale); `scripts/wiki-index/prova-chat.ts` e `valuta-chat.ts`
+  (casi di medicina generale e generazione con Gemini, con `_shared/gemini-request.ts`) e `src/test/safety.test.ts` (URL di DiDi usati come bersagli del blocco di rete); `AI-ACT-CONTEXT.md` e `AI-ACT-REPORT.md` (analisi dell'AI Act fatta per DiDi, da riscrivere); in `docs/` i dettagli (ID progetto, date, misure) dei documenti ereditati.
 - Documenti di DiDi non più necessari (piani del refactoring, impatto su DiDi 2, `prompts.md`, `CLAUDE.legacy.md`) rimossi il 18/11/2026: restano nella storia Git (commit `857af35`). I documenti ereditati rimasti in `docs/` hanno un avviso in testa.
 
 ## 4. Comandi
