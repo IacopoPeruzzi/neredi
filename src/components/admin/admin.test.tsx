@@ -19,13 +19,19 @@ const stats = {
 beforeEach(() => vi.spyOn(console, "error").mockImplementation(() => {}));
 
 describe("AdminPage", () => {
+  // Con le statistiche caricate si monta AdminAccess, che legge la sessione e POI chiama admin-access. Il test deve aspettare quella
+  // chiamata: se finisce prima (CI lenta), cleanup e unstubAllGlobals tolgono il mock e la fetch in ritardo finisce sul blocco di rete.
+  const accessCalled = (spy: ReturnType<typeof mockFetch>) =>
+    waitFor(() => expect(spy.mock.calls.some(([u]) => String(u).includes("/functions/v1/admin-access"))).toBe(true));
+
   it("carica le statistiche col token di sessione e mostra il tasso di successo", async () => {
     const statsFn = vi.fn((_b?: unknown, _init?: RequestInit) => stats);
-    mockFetch({ "admin-stats": statsFn, "admin-access": () => ({ requests: [], settings: null }) });
+    const spy = mockFetch({ "admin-stats": statsFn, "admin-access": () => ({ requests: [], settings: null }) });
     render(<AdminPage onBack={vi.fn()} supabaseUrl={FAKE_SUPABASE_URL} />);
     expect(screen.getByText("Caricamento statistiche…")).toBeInTheDocument();
     expect(await screen.findByText(/75\.0/)).toBeInTheDocument();
     expect((statsFn.mock.calls[0][1]!.headers as Record<string, string>).Authorization).toBe("Bearer test-token");
+    await accessCalled(spy);
   });
 
   it("errore del server (es. non admin): messaggio al posto dei dati", async () => {
@@ -35,10 +41,11 @@ describe("AdminPage", () => {
   });
 
   it("scheda utenti: ricerca per nome o email", async () => {
-    mockFetch({ "admin-stats": () => stats, "admin-access": () => ({ requests: [], settings: null }) });
+    const spy = mockFetch({ "admin-stats": () => stats, "admin-access": () => ({ requests: [], settings: null }) });
     render(<AdminPage onBack={vi.fn()} supabaseUrl={FAKE_SUPABASE_URL} />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: /Utenti \(2\)/ }));
+    await accessCalled(spy);
     expect(screen.getByText("Anna Verdi")).toBeInTheDocument();
     await user.type(screen.getByPlaceholderText("Cerca utente per nome o email…"), "luca@");
     expect(screen.queryByText("Anna Verdi")).not.toBeInTheDocument();
@@ -46,11 +53,12 @@ describe("AdminPage", () => {
   });
 
   it("scheda modelli e ritorno all'app", async () => {
-    mockFetch({ "admin-stats": () => stats, "admin-access": () => ({ requests: [], settings: null }) });
+    const spy = mockFetch({ "admin-stats": () => stats, "admin-access": () => ({ requests: [], settings: null }) });
     const onBack = vi.fn();
     render(<AdminPage onBack={onBack} supabaseUrl={FAKE_SUPABASE_URL} />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: /Modelli/ }));
+    await accessCalled(spy);
     expect(screen.getByText("gemini-3.1-flash-lite")).toBeInTheDocument();
     // Le due "indietro" (freccia e X) sono solo icone senza nome: la freccia è il primo pulsante.
     await user.click(screen.getAllByRole("button")[0]);
