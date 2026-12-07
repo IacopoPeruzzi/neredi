@@ -4,16 +4,27 @@ La cartella `wiki/` di questo repository è il **vault Obsidian** della Knowledg
 
 ## Stato attuale
 
-Dopo la copia da DiDi restano solo gli articoli di metodologia (`diagnostic-reasoning`, `diagnostic-reasoning-strategies`, `cognitive-biases-diagnostic-reasoning`, `cognitive_bias`) e `index.md`. Sono testi generici di ragionamento clinico e di bias, in inglese, presi da DiDi: servono come punto di partenza finché non c'è il «Documento bias» di NeReDi, che li sostituisce. Gli articoli di medicina generale di DiDi (cardiologia, oncologia, ecc.) sono stati rimossi dalla copia e restano nella storia Git (commit di baseline) e nel repository di DiDi.
+La Knowledge Base di NeReDi è il vault **`wiki_neredi`** (cartella accanto a questo repository, curata con il flusso «LLM Wiki» descritto nel suo `CLAUDE.md`):
+condizioni, regioni anatomiche, concetti e pagine-fonte di fisioterapia muscoloscheletrica, in italiano. Questa cartella `wiki/` contiene ancora gli articoli di metodologia
+ereditati da DiDi (`diagnostic-reasoning`, `diagnostic-reasoning-strategies`, `cognitive-biases-diagnostic-reasoning`, `cognitive_bias`) e `index.md`, in inglese,
+finché non c'è il «Documento bias» di NeReDi. Le due cartelle confluiscono nella stessa libreria e nello stesso indice RAG.
 
-## Regole dell'indice RAG (ereditate da DiDi, verificate sul codice)
+## Sorgenti e regole dell'indice RAG (verificate sul codice)
 
-- **Cartella piatta.** `scripts/wiki-index/build.ts` legge solo i file `.md` e `.txt` direttamente dentro `wiki/`: le sottocartelle non vengono indicizzate. Per ora niente cartelle per categoria.
-- **Il nome del file è il titolo.** L'id è `wiki-<nome-file>` e il titolo mostrato nelle citazioni è il nome file senza estensione, con i trattini sostituiti da spazi e in maiuscolo (`shoulder-impingement.md` → `SHOULDER IMPINGEMENT`). Il modello cita `[TITOLO ARTICOLO]` esattamente così: scegli nomi file descrittivi e stabili, in minuscolo con trattini, e non rinominarli dopo la pubblicazione.
-- **`index.md` non viene indicizzato** (è solo navigazione). Ogni altro `.md` in `wiki/` sì: non metterci appunti di lavoro, bozze o template.
+- **Due sorgenti, un solo elenco** (`scripts/wiki-index/paths.ts`, `source.ts`): il vault di NeReDi `wiki_neredi/wiki` accanto al repository
+  (schema del vault nel suo `CLAUDE.md`: sottocartelle `condizioni/`, `regioni/`, `concetti/`, `fonti/`, `entita/`, `sintesi/`) e questa cartella `wiki/`.
+  Dal vault entrano **solo le pagine con il tag `fisioterapia`** nel frontmatter: restano fuori le pagine sul metodo (LLM Wiki, Memex, Obsidian…) e `panoramica.md`.
+- **Regole uniche** in `src/lib/wiki/kb.ts`, usate da libreria (`seed-wiki.ts`), indice RAG (`build.ts`) e grafo (`useWiki.ts`):
+  - id = `wiki-` + nome del file normalizzato (minuscolo, senza accenti, trattini): `Sindrome del piriforme.md` → `wiki-sindrome-del-piriforme`. Lo stesso per i bersagli dei `[[link]]`.
+  - titolo (libreria e citazioni `[Titolo]` in chat) = nome della pagina così com'è; per i nomi `in-minuscolo-con-trattini` resta la regola di DiDi (`shoulder-impingement` → `SHOULDER IMPINGEMENT`).
+    Non rinominare le pagine dopo la pubblicazione.
+  - categoria = cartella del vault (Condizioni, Regioni, Concetti, Fonti, Entità, Sintesi); questa cartella `wiki/` = Metodologia.
+  - due pagine con lo stesso id (anche fra le due sorgenti) fermano build e seed.
+- **Testo per il RAG:** frontmatter tolto; `[[Pagina|testo]]` → testo, `[[Pagina]]` → Pagina (le citazioni delle fonti come `([[Fonte - …]])` restano leggibili);
+  callout `> [!warning] Contraddizione` → `> **Contraddizione:**`. In libreria l'articolo resta con i `[[link]]`, che formano il grafo.
+- **`index.md` non viene indicizzato** (è solo navigazione). Ogni altro `.md` delle sorgenti sì: niente appunti di lavoro, bozze o template.
 - **Chunking per intestazioni** (`scripts/wiki-index/chunk.ts`): un chunk è una o più sezioni consecutive fino a circa 1800 caratteri, con titolo e percorso delle intestazioni anteposti. Usa intestazioni `##`/`###` chiare e sezioni autosufficienti.
-- **Collegamenti:** `[[nome-file]]` (anche `[testo](nome-file.md)`) formano il grafo della libreria nell'app.
-- **La riga «Sources» non è una fonte citabile:** il prompt vieta al modello di citarla come se fosse un documento. Le fonti bibliografiche vanno nel testo dell'articolo, non solo nell'intestazione.
+- **La riga «Sources» non è una fonte citabile:** il prompt vieta al modello di citarla come se fosse un documento. Le fonti bibliografiche vanno nel testo dell'articolo.
 
 ## Modello di articolo
 
@@ -42,11 +53,6 @@ Dopo la copia da DiDi restano solo gli articoli di metodologia (`diagnostic-reas
 
 ## Cosa NON fare (regole del repository)
 
-- Non eseguire `scripts/seed-wiki.ts` né `scripts/reembed-chunks.ts`: usano la service role. L'importazione nel database è rimandata (il database di NeReDi non è ancora stato creato).
-- `scripts/wiki-index/build.ts --dry` serve solo a contare articoli e chunk (nessuna rete, nessuna chiave); la versione completa richiede una chiave Gemini e va concordata prima.
+- Non eseguire `scripts/seed-wiki.ts --apply`, `publish.ts --apply` né `scripts/reembed-chunks.ts`: usano la service role e li lancia la responsabile.
+- `scripts/wiki-index/build.ts --dry` serve solo a contare articoli e chunk (nessuna rete); la versione completa richiede il modello locale acceso.
 - Nessun dato clinico reale di pazienti negli articoli.
-
-## Da adattare più avanti
-
-- `src/hooks/useWiki.ts` (`getCategory`) raggruppa i nodi del grafo per categorie di medicina generale (cardiologia, oncologia, ecc.): vanno sostituite con categorie muscoloscheletriche quando la KB ha contenuti.
-- `scripts/wiki-index/compat.ts` fa riferimento a un articolo di DiDi (`migraine.md`) e al backend di produzione di DiDi: è uno script manuale, non fa parte di `npm test`, e non va usato per NeReDi senza adattarlo.

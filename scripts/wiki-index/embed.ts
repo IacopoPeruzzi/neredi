@@ -1,58 +1,49 @@
-// Fase 6b: embedding dei chunk della wiki con la chiave Gemini della responsabile (API nativa), COMPATIBILE con quelli prodotti dal
-// gateway Lovable per le domande in chat (risposta di Lovable, 14/10/2026): stesso modello, nessun task_type, dimensione nativa 3072
-// tagliata ai primi 1024 valori A MANO e senza ri-normalizzare. Con la distanza coseno la norma non cambia l'ordinamento.
-// La chiave arriva solo da `fetchImpl`/`apiKey` passati dal chiamante (il CLI la legge dall'ambiente): qui non viene mai stampata né salvata.
+// Embedding dei chunk della wiki (e delle domande di prova) con il modello LOCALE, tramite l'API compatibile OpenAI
+// (Ollama, LM Studio, llama.cpp server, vLLM). Stesso client dell'Edge Function `embed` (supabase/functions/_shared/local-embed.ts):
+// indice della wiki e domande della chat finiscono nello stesso spazio vettoriale solo se usano lo STESSO modello.
+// Configurazione dal terminale (nessuna chiave obbligatoria):
+//   NEREDI_EMBED_URL      base dell'API (predefinita http://localhost:11434/v1, cioè Ollama sullo stesso PC)
+//   NEREDI_EMBED_MODEL    modello (predefinito bge-m3, 1024 valori)
+//   NEREDI_EMBED_API_KEY  facoltativa, se il server la richiede
+import {
+  callLocalEmbeddings,
+  isTransientEmbedError,
+  DEFAULT_EMBED_MODEL,
+  EMBED_DIM,
+  type FetchLike,
+} from "../../supabase/functions/_shared/local-embed";
 
-export const MODEL = "gemini-embedding-001";
-export const DIM = 1024;
-export const BATCH = 50;
-const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:batchEmbedContents`;
-
-export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{
-  ok: boolean;
-  status: number;
-  json(): Promise<any>;
-  text(): Promise<string>;
-}>;
+export type { FetchLike };
+export const DIM = EMBED_DIM;
+export const MODEL = process.env.NEREDI_EMBED_MODEL || DEFAULT_EMBED_MODEL;
+export const BASE_URL = process.env.NEREDI_EMBED_URL || "http://localhost:11434/v1";
+export const BATCH = 32;
 
 export interface EmbedOpts {
-  apiKey: string;
   fetchImpl: FetchLike;
+  baseUrl?: string;
+  model?: string;
+  apiKey?: string;
   sleep?: (ms: number) => Promise<void>;
-  /** Tentativi per un batch su 429/5xx (default 5, attesa 2s, 4s, 8s…). */
+  /** Tentativi per un batch su server irraggiungibile/429/5xx (default 5, attesa 2s, 4s, 8s…: il modello può essere in caricamento). */
   retries?: number;
   log?: (m: string) => void;
-}
-
-export function cut(values: number[]): number[] {
-  if (values.length < DIM) throw new Error(`embedding di ${values.length} valori: ne servono almeno ${DIM}`);
-  return values.slice(0, DIM);
 }
 
 async function embedBatch(texts: string[], o: EmbedOpts): Promise<number[][]> {
   const sleep = o.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   const retries = o.retries ?? 5;
-  const body = JSON.stringify({
-    requests: texts.map((t) => ({ model: `models/${MODEL}`, content: { parts: [{ text: t }] } })),
-  });
-  let lastStatus = 0;
+  const cfg = { baseUrl: o.baseUrl ?? BASE_URL, model: o.model ?? MODEL, apiKey: o.apiKey ?? process.env.NEREDI_EMBED_API_KEY };
+  let last = "";
   for (let attempt = 0; attempt <= retries; attempt++) {
     if (attempt > 0) await sleep(2000 * 2 ** (attempt - 1));
-    const res = await o.fetchImpl(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": o.apiKey }, body });
-    lastStatus = res.status;
-    if (res.ok) {
-      const data = await res.json();
-      const embs: Array<{ values: number[] }> = data?.embeddings ?? [];
-      if (embs.length !== texts.length) throw new Error(`risposta con ${embs.length} embedding per ${texts.length} testi`);
-      return embs.map((e) => cut(e.values));
-    }
-    if (res.status !== 429 && res.status < 500) {
-      // Errore non ritentabile (chiave errata, richiesta non valida…): il corpo di Google non contiene la chiave, ma lo accorciamo comunque.
-      throw new Error(`Gemini ha risposto ${res.status}: ${(await res.text()).slice(0, 300)}`);
-    }
-    o.log?.(`  Gemini ${res.status}: ritento (${attempt + 1}/${retries})`);
+    const r = await callLocalEmbeddings(texts, cfg, o.fetchImpl);
+    if (r.ok) return r.embeddings;
+    last = r.errorText ?? `stato ${r.status}`;
+    if (!isTransientEmbedError(r.status)) throw new Error(last);
+    o.log?.(`  ${last}: ritento (${attempt + 1}/${retries})`);
   }
-  throw new Error(`Gemini ancora non disponibile dopo ${retries} tentativi (ultimo stato ${lastStatus})`);
+  throw new Error(`modello locale ancora non disponibile dopo ${retries} tentativi (${last})`);
 }
 
 export async function embedTexts(texts: string[], o: EmbedOpts): Promise<number[][]> {

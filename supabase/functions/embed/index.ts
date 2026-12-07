@@ -1,16 +1,14 @@
 // Supabase Edge Function: /functions/v1/embed
-// Genera embedding vettoriali per RAG via Lovable AI Gateway.
+// Genera embedding vettoriali per il RAG con il MODELLO LOCALE di NeReDi (API compatibile OpenAI: Ollama, LM Studio,
+// llama.cpp server, vLLM), tramite supabase/functions/_shared/local-embed.ts. In DiDi passava dal ponte Lovable → Gemini.
 //
-// Provider: Lovable AI Gateway → gemini-embedding-001 (configurabile via
-// secret RAG_EMBED_MODEL). Output richiesto a 1024 dim (Matryoshka) per
-// combaciare con la colonna pgvector(1024) esistente: nessun troncamento lato
-// nostro, nessuna modifica di schema.
-//
-// Storia: prima usava BAAI/bge-m3 via HuggingFace (primary) + gemini-embedding-001
-// nativo (fallback, troncato 3072→1024). Migrando su Lovable si consolida su un
-// solo provider: niente HUGGINGFACE_TOKEN, niente chiavi Gemini, niente cascata.
-// ATTENZIONE: cambiando modello di embedding lo spazio vettoriale cambia → i chunk
-// già indicizzati (spazio bge-m3) vanno RI-EMBEDDATI una volta (vedi scripts/reembed).
+// Secret (Supabase → Edge Functions → Secrets):
+//   LOCAL_EMBED_URL      (predefinito: LOCAL_LLM_URL) base dell'API raggiungibile DA SUPABASE, es. https://<tunnel-del-pc>/v1 (localhost NON funziona
+//                        se le Edge Function girano nel cloud: serve un indirizzo pubblico protetto, o lo stack Supabase sul PC)
+//   LOCAL_EMBED_MODEL    predefinito bge-m3 (1024 valori nativi = colonne pgvector(1024), nessun troncamento)
+//   LOCAL_EMBED_API_KEY  facoltativa: inviata come Authorization: Bearer
+// ATTENZIONE: domande della chat, documenti del paziente (index-document) e indice della wiki (scripts/wiki-index/build.ts)
+// devono usare LO STESSO modello. Cambiandolo si rifanno l'indice della wiki e i chunk dei documenti.
 //
 // Per chunking, il client manda { inputs: ["chunk 1", "chunk 2", ...] } (batch).
 //
@@ -20,16 +18,16 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { denyIfNotApproved } from "../_shared/access.ts";
-import { callBridgeEmbeddings, isCreditsExhausted } from "../_shared/bridge-client.ts";
+import { callLocalEmbeddings, DEFAULT_EMBED_MODEL, EMBED_DIM, INVALID_RESPONSE } from "../_shared/local-embed.ts";
 
-// Nome modello a scopo telemetria nella risposta (il modello reale è scelto dal bridge).
-const RAG_EMBED_MODEL = Deno.env.get("RAG_EMBED_MODEL") ?? "google/gemini-embedding-001";
+// Di solito embedding e chat stanno sullo stesso server locale: se LOCAL_EMBED_URL/API_KEY mancano si usano quelli della chat (LOCAL_LLM_*).
+const LOCAL_EMBED_URL = Deno.env.get("LOCAL_EMBED_URL") || Deno.env.get("LOCAL_LLM_URL") || "";
+const LOCAL_EMBED_MODEL = Deno.env.get("LOCAL_EMBED_MODEL") || DEFAULT_EMBED_MODEL;
+const LOCAL_EMBED_API_KEY = Deno.env.get("LOCAL_EMBED_API_KEY") || Deno.env.get("LOCAL_LLM_API_KEY") || undefined;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 
-// Dimensione canonica: DEVE matchare la colonna pgvector (document_chunks.embedding).
-const EXPECTED_DIM = 1024;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -42,14 +40,6 @@ function corsJson(body: unknown, status = 200): Response {
     status,
     headers: { ...CORS, "Content-Type": "application/json" },
   });
-}
-
-// Adegua un vettore alla dimensione attesa (difensivo: se il gateway ignora
-// `dimensions` e restituisce la dim nativa, troncchiamo/paddiamo a EXPECTED_DIM).
-function fitDimension(embedding: number[], targetDim: number): number[] {
-  if (embedding.length === targetDim) return embedding;
-  if (embedding.length > targetDim) return embedding.slice(0, targetDim);
-  return [...embedding, ...new Array(targetDim - embedding.length).fill(0)];
 }
 
 Deno.serve(async (req: Request) => {
@@ -98,36 +88,19 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  // 3) Chiama il bridge llm-gateway per gli embedding (dim 1024).
-  const r = await callBridgeEmbeddings(inputs, EXPECTED_DIM);
+  // 3) Modello locale. La dimensione (1024) e il numero di vettori sono già verificati da callLocalEmbeddings: niente adattamenti.
+  const r = await callLocalEmbeddings(inputs, { baseUrl: LOCAL_EMBED_URL, model: LOCAL_EMBED_MODEL, apiKey: LOCAL_EMBED_API_KEY }, fetch);
   if (!r.ok) {
-    if (isCreditsExhausted(r.status)) {
-      return corsJson({ error: "Crediti AI Lovable esauriti. Riprova più tardi.", status: r.status }, 402);
-    }
     console.error(`[embed] FAILED: status=${r.status}, message=${String(r.errorText).slice(0, 400)}`);
-    return corsJson({ error: r.errorText ?? "Errore embeddings bridge", status: r.status }, r.status >= 500 ? 502 : 500);
+    const status = r.status === 0 || r.status === INVALID_RESPONSE || r.status >= 500 ? 502 : 500;
+    return corsJson({ error: r.errorText ?? "Errore del modello locale di embedding", status: r.status }, status);
   }
-
-  if (r.embeddings.length !== inputs.length) {
-    return corsJson({
-      error: `Numero embedding (${r.embeddings.length}) diverso da input (${inputs.length}).`,
-    }, 502);
-  }
-
-  // 4) Normalizza a EXPECTED_DIM e valida consistenza.
-  const embeddings = r.embeddings.map((e) => fitDimension(e, EXPECTED_DIM));
-  for (let i = 0; i < embeddings.length; i++) {
-    if (embeddings[i].length !== EXPECTED_DIM) {
-      return corsJson({
-        error: `Dimensione inconsistente su embedding [${i}]: ${embeddings[i].length} != ${EXPECTED_DIM}`,
-      }, 502);
-    }
-  }
+  const embeddings = r.embeddings;
 
   return corsJson({
     embeddings,
-    model: RAG_EMBED_MODEL,
-    dimensions: EXPECTED_DIM,
+    model: LOCAL_EMBED_MODEL,
+    dimensions: EMBED_DIM,
     count: embeddings.length,
     fallback_used: false, // manteniamo il campo per compatibilità coi consumer esistenti
   });

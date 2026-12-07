@@ -5,6 +5,7 @@ import { useStable } from "./useStable";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/external";
 import type { LibraryItem } from "@/types";
+import { extractLinkTargetIds, DEFAULT_CATEGORY } from "@/lib/wiki/kb";
 
 // Ruoli wiki visibili: la wiki medica e quella condivisa.
 const VISIBLE_ROLES = ["both", "fisioterapista"];
@@ -107,11 +108,7 @@ export function useWiki(role: "fisioterapista" | null) {
     loadLibraryItems();
   }, [loadLibraryItems]);
 
-  // Costruisci grafo wiki — logica IDENTICA al progetto originale
-  // (didi_allcloud_cloudflare/src/lib/wiki.ts::buildWikiGraph):
-  // - categoria dedotta da keyword nell'id (specialità mediche) → colori sensati;
-  // - connessioni REALI tramite wikilink [[...]] e link markdown [..](file.md),
-  //   NON "il contenuto include il titolo" (che generava un groviglio di falsi link).
+  // Costruisci grafo wiki: nodi = articoli (colore per categoria), archi = collegamenti reali fra articoli.
   const buildWikiGraph = useCallback(async (force = false) => {
     if (!role || (graphBuiltRef.current && force !== true)) return;
     // Una costruzione della STESSA epoca è già in corso (anche doppia apertura in dev/StrictMode): ~750 KB. Una partita prima
@@ -142,49 +139,21 @@ export function useWiki(role: "fisioterapista" | null) {
     // Il grafo ha già scaricato tutti i testi: servono anche per aprire gli articoli senza altre richieste.
     for (const i of data) contentCacheRef.current.set(i.id, i.content ?? "");
 
-    const getCategory = (id: string): string => {
-      const name = id.toLowerCase();
-      if (name.includes("index")) return "indice";
-      if (name.includes("cancer") || name.includes("carcinoma") || name.includes("leukemia") || name.includes("lymphoma") || name.includes("malignancy")) return "oncologia";
-      if (name.includes("cardio") || name.includes("aortic") || name.includes("heart") || name.includes("fibrillation") || name.includes("vascular")) return "cardiologia";
-      if (name.includes("infection") || name.includes("bacterial") || name.includes("covid") || name.includes("hiv") || name.includes("sepsis") || name.includes("hepatitis")) return "infettivologia";
-      if (name.includes("kidney") || name.includes("renal") || name.includes("nephro")) return "nefrologia";
-      if (name.includes("lung") || name.includes("asthma") || name.includes("copd") || name.includes("pneumonia") || name.includes("pulmonary")) return "pneumologia";
-      if (name.includes("diabetes") || name.includes("thyroid") || name.includes("adrenal") || name.includes("hypo") || name.includes("hyper")) return "endocrinologia";
-      if (name.includes("cognitive") || name.includes("bias") || name.includes("diagnostic")) return "metodologia";
-      return "generale";
-    };
-
+    // Categoria scritta da scripts/seed-wiki.ts (cartella della wiki: Condizioni, Regioni, Concetti…); link REALI da [[wikilink]] e
+    // [..](file.md), risolti con le stesse regole che danno gli id agli articoli (src/lib/wiki/kb.ts): alias, sezioni e nomi con
+    // spazi o accenti puntano all'articolo giusto. Niente "il contenuto include il titolo" (generava un groviglio di falsi link).
     const nodes: WikiGraphNode[] = data.map((item) => ({
       id: item.id,
       name: item.title,
-      group: getCategory(item.id),
+      group: item.category || DEFAULT_CATEGORY,
       val: 3,
     }));
 
     const links: WikiGraphLink[] = [];
-    const wikiLinkRegex = /\[\[(.*?)\]\]/g;
-    const mdLinkRegex = /\[.*?\]\((.*?)\.md\)/g;
-
-    const pushLink = (sourceId: string, targetRaw: string) => {
-      const cleanTarget = targetRaw.toLowerCase().replace(/\s+/g, "-");
-      const targetId = `wiki-${cleanTarget}`;
-      if (
-        nodeIds.has(targetId) &&
-        targetId !== sourceId &&
-        !links.some((l) => l.source === sourceId && l.target === targetId)
-      ) {
-        links.push({ source: sourceId, target: targetId, value: 1 });
-      }
-    };
-
     for (const item of data) {
-      const content = item.content || "";
-      let m: RegExpExecArray | null;
-      wikiLinkRegex.lastIndex = 0;
-      while ((m = wikiLinkRegex.exec(content)) !== null) pushLink(item.id, m[1]);
-      mdLinkRegex.lastIndex = 0;
-      while ((m = mdLinkRegex.exec(content)) !== null) pushLink(item.id, m[1]);
+      for (const targetId of extractLinkTargetIds(item.content || "")) {
+        if (nodeIds.has(targetId) && targetId !== item.id) links.push({ source: item.id, target: targetId, value: 1 });
+      }
     }
 
     setWikiGraphData({ nodes, links });

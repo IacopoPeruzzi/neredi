@@ -127,13 +127,14 @@ describe("useWiki — risposte tardive e cache (T3.3/T3.4, giro 2)", () => {
 });
 
 describe("useWiki — grafo della knowledge map", () => {
-  it("nodi categorizzati e link reali da [[wikilink]] / [..](x.md), senza duplicati né self-link", async () => {
+  it("nodi con la categoria del DB e link reali da [[wikilink]] (alias, barra in tabella, spazi) / [..](x.md), senza duplicati né self-link", async () => {
     fake.respond = (c) =>
       c.columns === "id, title, content, category"
         ? {
             data: [
-              article("wiki-heart-failure", "vedi [[Sepsis]] e [s](sepsis.md) e [[Heart Failure]]"),
-              article("wiki-sepsis"),
+              article("wiki-sindrome-del-piriforme", "vedi [[Red flags]] e [rf](Red%20flags.md), [[Red flags|segnali]] e [[Sindrome del piriforme]]", "Condizioni"),
+              article("wiki-red-flags", "| [[Sindrome del piriforme\\|piriforme]] |", "Concetti"),
+              article("wiki-orfano", "[[Pagina inesistente]]", null),
             ],
           }
         : undefined;
@@ -146,15 +147,17 @@ describe("useWiki — grafo della knowledge map", () => {
     expect(graphQueries()).toBe(1);
     // ...e i testi scaricati dal grafo servono per aprire gli articoli senza altre richieste.
     const before = fake.queries.length;
-    await act(async () => void (await result.current.getLibraryContent("wiki-heart-failure")));
+    await act(async () => void (await result.current.getLibraryContent("wiki-sindrome-del-piriforme")));
     expect(fake.queries.length).toBe(before);
     const { nodes, links } = result.current.wikiGraphData;
     expect(nodes.map((n) => [n.id, n.group])).toEqual([
-      ["wiki-heart-failure", "cardiologia"],
-      ["wiki-sepsis", "infettivologia"],
+      ["wiki-sindrome-del-piriforme", "Condizioni"],
+      ["wiki-red-flags", "Concetti"],
+      ["wiki-orfano", "Generale"],
     ]);
     expect(links).toEqual([
-      { source: "wiki-heart-failure", target: "wiki-sepsis", value: 1 },
+      { source: "wiki-sindrome-del-piriforme", target: "wiki-red-flags", value: 1 },
+      { source: "wiki-red-flags", target: "wiki-sindrome-del-piriforme", value: 1 },
     ]);
     expect(result.current.isWikiGraphLoading).toBe(false);
   });

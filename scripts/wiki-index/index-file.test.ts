@@ -26,6 +26,15 @@ describe("buildIndex / publishIndex (Fase 6b)", () => {
     expect(changed.version).not.toBe(first.version);
   });
 
+  it("embedding di un altro modello non si riusano (hash e versione cambiano); il modello è scritto nell'indice", async () => {
+    const gemini = await buildIndex(arts, fakeEmbed, undefined, undefined, "gemini-embedding-001");
+    fakeEmbed.mockClear();
+    const local = await buildIndex(arts, fakeEmbed, gemini, undefined, "bge-m3");
+    expect(fakeEmbed.mock.calls[0][0]).toHaveLength(local.chunks.length); // ricalcolati tutti
+    expect(local.version).not.toBe(gemini.version);
+    expect(local.model).toBe("bge-m3");
+  });
+
   it("pubblica prima i chunk, poi sposta il puntatore, e NON cancella nulla da sola", async () => {
     const idx = await buildIndex(arts, fakeEmbed);
     const calls: string[] = [];

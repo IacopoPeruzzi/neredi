@@ -1,37 +1,24 @@
 #!/usr/bin/env tsx
-// Script one-shot: importa tutti i file .md da wiki/ nella tabella wiki_articles.
-// Eseguire con: npx tsx scripts/seed-wiki.ts
+// Importa la wiki nella tabella wiki_articles (libreria dell'app, grafo, apertura degli articoli citati in chat).
+// Legge con le STESSE regole dell'indice RAG (scripts/wiki-index/source.ts): id, titoli e categorie coincidono con wiki_chunks,
+// così le citazioni [TITOLO] della chat aprono sempre l'articolo giusto. Rilanciarlo dopo ogni modifica della wiki, insieme a
+// scripts/wiki-index/build.ts e publish.ts.
+// Eseguire con: npx tsx scripts/seed-wiki.ts            (prova a secco: solo conteggi)
+//               npx tsx scripts/seed-wiki.ts --apply    (scrive)
 //
 // Richiede nel .env (o come variabili d'ambiente):
 //   VITE_SUPABASE_URL
 //   SUPABASE_SERVICE_ROLE_KEY   ← dalla Dashboard Supabase → Settings → API → service_role key
 
 import { createClient } from '@supabase/supabase-js';
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { config } from 'dotenv';
+import { loadWiki } from './wiki-index/source';
+import { WIKI_SOURCES } from './wiki-index/paths';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-
-// Carica .env dalla root del progetto
-config({ path: path.join(ROOT, '.env') });
-
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? '';
-const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
-
-if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-  console.error(
-    '❌  Mancano le variabili d\'ambiente.\n' +
-    '    Aggiungi al .env:\n' +
-    '      VITE_SUPABASE_URL=https://xxx.supabase.co\n' +
-    '      SUPABASE_SERVICE_ROLE_KEY=eyJ...'
-  );
-  process.exit(1);
-}
-
-const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
 interface WikiRow {
   id: string;
@@ -42,59 +29,44 @@ interface WikiRow {
   source_path: string;
 }
 
-// Articoli in wiki/ condivisi (es. medicina di genere) — normalmente wiki/ è role='fisioterapista',
-// questi vengono promossi a 'both'.
-const BOTH_ROLE_SLUGS = new Set([
-  'gender-medicine-5ws-rule',
-  'gender-bias-clinical-practice-interventions',
-  'gender-medicine-pharmacology',
-  'piano-nazionale-medicina-di-genere',
-  'gender-bias-cardiovascular-disease',
-  'gender-disparities-ischemic-heart-disease',
-  'gender-bias-diagnostic-delays-young-women',
-  'sex-gender-pharmacovigilance',
-  'gender-aware-mental-healthcare',
-  'cardiovascular-disease-transgender',
-]);
-
-function readFolder(folderName: string, category: string, role: 'fisioterapista' | 'both'): WikiRow[] {
-  const folderPath = path.join(ROOT, folderName);
-  if (!fs.existsSync(folderPath)) {
-    console.warn(`⚠️  Cartella non trovata: ${folderPath}`);
-    return [];
-  }
-
-  return fs.readdirSync(folderPath)
-    .filter(f => f.endsWith('.md') || f.endsWith('.txt'))
-    .map(file => {
-      const content = fs.readFileSync(path.join(folderPath, file), 'utf-8');
-      const baseName = file.replace(/\.[^/.]+$/, '');
-      return {
-        id: `wiki-${baseName}`,
-        title: baseName.replace(/-/g, ' ').toUpperCase(),
-        content,
-        category,
-        role: BOTH_ROLE_SLUGS.has(baseName) ? 'both' : role,
-        source_path: `/${folderName}/${file}`,
-      };
-    });
-}
+const rows: WikiRow[] = loadWiki(WIKI_SOURCES).map((a) => ({
+  id: a.id,
+  title: a.title,
+  content: a.content,
+  category: a.category,
+  role: 'fisioterapista',
+  source_path: a.sourcePath,
+}));
 
 async function seed() {
-  console.log('🌱  Avvio seed wiki...\n');
+  console.log(`📄  Trovati ${rows.length} articoli`);
+  if (!process.argv.includes('--apply')) {
+    console.log('Prova a secco: non ho scritto nulla. Aggiungi --apply per importare.');
+    return;
+  }
 
-  const medicalRows = readFolder('wiki', 'Wiki Medica', 'fisioterapista');
-
-  const allRows = medicalRows;
-  console.log(`📄  Trovati ${allRows.length} articoli`);
+  // Carica .env dalla root del progetto
+  config({ path: path.join(ROOT, '.env') });
+  const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? '';
+  const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
+  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+    console.error(
+      '❌  Mancano le variabili d\'ambiente.\n' +
+      '    Aggiungi al .env:\n' +
+      '      VITE_SUPABASE_URL=https://xxx.supabase.co\n' +
+      '      SUPABASE_SERVICE_ROLE_KEY=eyJ...'
+    );
+    process.exit(1);
+  }
+  const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
   // Upsert in batch da 50
   const BATCH_SIZE = 50;
   let inserted = 0;
   let errors = 0;
 
-  for (let i = 0; i < allRows.length; i += BATCH_SIZE) {
-    const batch = allRows.slice(i, i + BATCH_SIZE);
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const batch = rows.slice(i, i + BATCH_SIZE);
     const { error } = await supabase
       .from('wiki_articles')
       .upsert(batch, { onConflict: 'id' });
