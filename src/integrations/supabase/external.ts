@@ -1,6 +1,5 @@
-// External Supabase client — punta al progetto Supabase esterno (dati/auth/edge functions
-// dell'app), NON al Supabase di Lovable Cloud. Cloud è usato solo dal bridge server-side
-// `llm-gateway`, chiamato a sua volta da `ai-proxy` sul Supabase esterno.
+// Client Supabase dell'app — punta al progetto Supabase di NeReDi (dati, auth, Edge Function).
+// L'AI non passa da qui: le Edge Function (ai-proxy, contextualize, embed) chiamano il modello locale.
 //
 // Le chiavi qui sotto sono publishable → possono stare in chiaro nel bundle.
 // storageKey distinto da quello del client Cloud per evitare collisioni in localStorage.

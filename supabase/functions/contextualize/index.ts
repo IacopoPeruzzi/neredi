@@ -4,7 +4,7 @@
 // che prependiamo al chunk prima dell'embedding. Questo riduce del 35% i
 // retrieval failures (chunk persi quando separati dal contesto originale).
 //
-// Modello: Gemini 2.5 Flash Lite (veloce, economico, sufficiente per questo task).
+// Modello: quello LOCALE (secret LOCAL_LLM_MODEL_CONTEXTUALIZE, predefinito LOCAL_LLM_MODEL), via _shared/local-llm.ts.
 //
 // Pattern Anthropic: passo l'intero documento + il chunk specifico,
 // chiedo al modello di generare un contesto che contestualizzi il chunk
@@ -16,18 +16,16 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { denyIfNotApproved } from "../_shared/access.ts";
-import { callBridgeChat, isTransientBridgeError } from "../_shared/bridge-client.ts";
+import { callLocalChat, isTransientLlmError, localLlmFromEnv } from "../_shared/local-llm.ts";
+import { parseContexts } from "./parse.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 
-// Modello primario configurabile (secret Supabase: MODEL_CONTEXTUALIZE) +
-// modello "full" di emergenza (MODEL_FALLBACK_FULL). Default: lite + flash.
-// L'inferenza passa dal Lovable AI Gateway (LOVABLE_API_KEY).
-const MODEL = Deno.env.get("MODEL_CONTEXTUALIZE") ?? "gemini-2.5-flash-lite";
-const FALLBACK_FULL_MODEL = Deno.env.get("MODEL_FALLBACK_FULL") ?? "gemini-2.5-flash";
-// Il fallback full si usa SOLO quando il primario dà un errore transient del gateway.
-const MODEL_CHAIN = [MODEL, FALLBACK_FULL_MODEL];
+const { cfg, models } = localLlmFromEnv((k) => Deno.env.get(k));
+// Testo del documento passato al modello per dare il contesto ai chunk. Un modello locale ha una finestra di contesto più piccola di
+// Gemini (e Ollama, se non lo si configura, ne usa una minuscola): oltre questo limite il documento si tronca. Configurabile.
+const MAX_DOC_LENGTH = Number(Deno.env.get("LOCAL_LLM_CONTEXTUALIZE_MAX_CHARS")) || 24000;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -42,24 +40,19 @@ function corsJson(body: unknown, status = 200): Response {
   });
 }
 
-// Contestualizzazione via bridge llm-gateway. Task meccanico: temperature 0,
-// output JSON. Prova il primario; su errore transient passa al full.
+// Contestualizzazione con il modello locale. Task meccanico: temperature 0, output JSON. Un secondo tentativo solo su errore
+// transitorio (server in avvio, modello in caricamento), non su tempo scaduto.
 async function callLLM(prompt: string): Promise<string> {
   let lastErr = "";
-  for (const model of MODEL_CHAIN) {
-    const r = await callBridgeChat({
-      model,
-      messages: [{ role: "user", content: prompt }],
-      temperature: 0.0,
-      jsonMode: true,
-    });
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    if (attempt > 1) await new Promise((r) => setTimeout(r, 2000));
+    const r = await callLocalChat({ model: models.contextualize, messages: [{ role: "user", content: prompt }], temperature: 0.0, jsonMode: true }, cfg, fetch);
     if (r.ok) return r.content;
     lastErr = `${r.status}: ${String(r.errorText).slice(0, 300)}`;
-    // Cambiamo modello solo per errori transient; 400/402/ecc. no.
-    if (!isTransientBridgeError(r.status)) break;
-    console.warn(`[contextualize] modello "${model}" errore ${r.status}, provo successivo`);
+    if (r.timedOut || !isTransientLlmError(r.status)) break;
+    console.warn(`[contextualize] modello "${models.contextualize}" errore ${r.status}, riprovo`);
   }
-  throw new Error(`Bridge llm-gateway fallito su tutti i modelli. Ultimo errore: ${lastErr}`);
+  throw new Error(`Modello locale non disponibile. Ultimo errore: ${lastErr}`);
 }
 
 Deno.serve(async (req: Request) => {
@@ -98,20 +91,13 @@ Deno.serve(async (req: Request) => {
   if (chunks.length === 0) {
     return corsJson({ error: "Campo 'chunks' richiesto (array non vuoto)." }, 400);
   }
-  // FIX 21/06/2026: aumentato limite da 20 a 100 chunks per supportare ingestion
-  // di documenti grandi (PDF 512+ pagine → 40-50 chunks). Gemini Flash supporta
-  // fino a 100 input per chiamata.
+  // Al massimo 100 chunk per chiamata (documenti grandi: PDF di centinaia di pagine → 40-50 chunk).
   if (chunks.length > 100) {
     return corsJson({
       error: `Troppi chunk in un singolo batch (${chunks.length} > 100). Dividi il batch.`,
     }, 400);
   }
-  // FIX 21/06/2026: documentText lungo viene troncato invece di rifiutare.
-  // Limite Gemini Flash input è ~60k char (1M token ≈ 4M char, ma prompt + output
-  // + chunks consumano il budget). Per doc 512 pagine, il summary aggregato può
-  // superare 60k. La qualità del contesto degrada leggermente (chunk senza
-  // coda del doc) ma è accettabile.
-  const MAX_DOC_LENGTH = 60000;
+  // Documento lungo: si tronca invece di rifiutare (MAX_DOC_LENGTH, sopra). Il contesto dei chunk della coda degrada un poco: accettabile.
   let truncatedDoc = documentText;
   let docWasTruncated = false;
   if (documentText.length > MAX_DOC_LENGTH) {
@@ -132,7 +118,7 @@ Deno.serve(async (req: Request) => {
 ${documentName}
 """
 
-${truncatedDoc}${docWasTruncated ? "\n\n[... documento troncato per limite input Gemini Flash ...]" : ""}
+${truncatedDoc}${docWasTruncated ? "\n\n[... documento troncato per limite di input del modello ...]" : ""}
 </documento>
 
 ${chunksBlock}
@@ -145,27 +131,16 @@ Regole:
 - Sii sintetico: 1-2 frasi, max 100 parole
 - Scrivi in italiano
 
-Rispondi ESCLUSIVAMENTE con un JSON valido: array di stringhe, una per chunk, nello stesso ordine. Esempio: ["contesto chunk 0...", "contesto chunk 1..."]`;
+Rispondi ESCLUSIVAMENTE con un oggetto JSON valido con la chiave "contexts": un array di stringhe, una per chunk, nello stesso ordine. Esempio: {"contexts": ["contesto chunk 0...", "contesto chunk 1..."]}`;
 
   try {
     const rawText = await callLLM(prompt);
 
-    // Parse JSON dalla risposta Gemini
-    let contexts: string[];
-    try {
-      const parsed = JSON.parse(rawText);
-      if (Array.isArray(parsed)) {
-        contexts = parsed.map((c: any) => String(c ?? ""));
-      } else if (Array.isArray(parsed?.contexts)) {
-        contexts = parsed.contexts.map((c: any) => String(c ?? ""));
-      } else {
-        throw new Error("Formato JSON non valido: atteso array di stringhe");
-      }
-    } catch (parseErr) {
-      return corsJson({
-        error: `Gemini ha risposto ma il JSON non è parsabile: ${(parseErr as Error).message}. Raw: ${rawText.slice(0, 300)}`,
-      }, 502);
+    const parsed = parseContexts(rawText);
+    if (!parsed.ok) {
+      return corsJson({ error: `Il modello ha risposto ma il JSON non è leggibile: ${parsed.reason}. Raw: ${rawText.slice(0, 300)}` }, 502);
     }
+    const contexts = parsed.contexts;
 
     if (contexts.length !== chunks.length) {
       return corsJson({
@@ -176,8 +151,8 @@ Rispondi ESCLUSIVAMENTE con un JSON valido: array di stringhe, una per chunk, ne
     return corsJson({ contexts });
   } catch (e) {
     const msg = (e as Error).message || String(e);
-    // Errore transient del gateway su tutti i modelli → 503 retryable.
-    const transient = /\b(429|500|502|503|504)\b/.test(msg);
+    // Modello locale spento, in caricamento o sovraccarico (stato 0/429/5xx) → 503 ritentabile.
+    const transient = /errore: (0|429|5\d\d):/.test(msg);
     return corsJson(
       { error: msg, retryable: transient, transient },
       transient ? 503 : 500,
