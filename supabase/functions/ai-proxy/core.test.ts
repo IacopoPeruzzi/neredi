@@ -110,3 +110,24 @@ describe("ai-proxy → modello locale", () => {
     expect((await handleInference({ contents: [] }, deps(vi.fn()))).status).toBe(400);
   });
 });
+
+describe("ai-proxy → gateway Lovable AI", () => {
+  const gw = (f: FetchLike): ProxyDeps => ({ ...deps(f), cfg: { baseUrl: "https://ai.gateway.lovable.dev/v1", apiKey: "K", jsonMode: "json_object", timeoutMs: 1000, provider: "lovable", passReasoning: true } });
+  const req = { model: "gemini-3.1-flash-lite", contents: [{ role: "user", parts: [{ text: "ciao" }] }], config: { reasoning: { effort: "low" } } };
+
+  it("inoltra il reasoning e dichiara keyUsed «lovable»", async () => {
+    const f = vi.fn<FetchLike>(() => reply(okBody("ok")));
+    const r = await handleInference(req, gw(f));
+    expect(r.status).toBe(200);
+    expect(r.body.keyUsed).toBe("lovable");
+    expect(sent(f).reasoning).toEqual({ effort: "low" });
+  });
+
+  it("402 (crediti esauriti): errore non ritentabile, nessun secondo tentativo", async () => {
+    const f = vi.fn<FetchLike>(() => reply({ error: "payment required" }, 402));
+    const r = await handleInference(req, gw(f));
+    expect(r.status).toBe(402);
+    expect(r.body).toMatchObject({ retryable: false });
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+});

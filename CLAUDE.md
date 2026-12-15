@@ -44,6 +44,11 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
   `ai-proxy` (chat ed estrazione dei documenti, logica in `ai-proxy/core.ts`), `contextualize` ed `embed` usano `_shared/local-llm.ts` e `_shared/local-embed.ts`;
   il contratto con il frontend è invariato (i nomi Gemini in `src/config/constants.ts` sono solo etichette del compito, `_shared/models.ts`). Tolti `llm-gateway`,
   `_shared/bridge-client.ts`, `_shared/gemini-native.ts`. Ricerca web non disponibile (501). Secret e punti da verificare al collegamento: [`docs/MODELLO_LOCALE.md`](docs/MODELLO_LOCALE.md).
+- **Hosting su Lovable Cloud e AI su Lovable AI/Gemini (decisione del 15/12/2026, branch `feat/lovable-cloud-gemini`, non ancora in `main`):** la responsabile ha deciso di ospitare NeReDi su Lovable Cloud
+  (workspace «Interaction Design LAB») e di tornare a Lovable AI/Gemini, **superando** la scelta del modello locale del 07/12. Le Edge Function non hanno più bisogno di un ponte: con `LOCAL_LLM_URL` assente e
+  `LOVABLE_API_KEY` presente (automatica su Lovable Cloud) `_shared/local-llm.ts` e `_shared/local-embed.ts` parlano direttamente con il gateway `https://ai.gateway.lovable.dev/v1` (chat: `google/gemini-2.5-flash-lite`,
+  chat clinica `google/gemini-3.1-flash-lite`; embedding `google/gemini-embedding-001` a 1024 valori). Con `LOCAL_LLM_URL` si torna al modello locale senza toccare il codice. Ricerca web ancora non disponibile (501).
+  Dettagli, secret e passi di collegamento: [`docs/LOVABLE_CLOUD.md`](docs/LOVABLE_CLOUD.md). Le regole sui dati clinici (all'AI arriva solo `clinicalRecordForModel`) restano valide.
 - **Database:** esiste un progetto Supabase di NeReDi (`pmgdvnnfnibvirhetqsn`, creato il 18/11/2026), **ancora vuoto**: `src/config/instance.ts`, `supabase/config.toml` e `storageKey` in `external.ts`
   puntano a lui (URL e chiave pubblica non sono segreti). Migrazioni, Edge Function, secret e deploy si applicano **a mano dalla responsabile**: gli agenti non toccano il progetto
   (nessuna connessione al database, nessuna chiave `service_role`, nessuna password in file o chat). Lovable non si usa: le chiamate AI andranno riviste (vedi sotto, «Da decidere»).
