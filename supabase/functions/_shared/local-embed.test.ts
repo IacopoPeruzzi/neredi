@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { callLocalEmbeddings, embeddingsUrl, isTransientEmbedError, EMBED_DIM, INVALID_RESPONSE, type FetchLike } from "./local-embed";
+import { callLocalEmbeddings, embedFromEnv, embeddingsUrl, isTransientEmbedError, EMBED_DIM, INVALID_RESPONSE, type FetchLike } from "./local-embed";
 
 const vec = (n: number, dim = EMBED_DIM) => Array.from({ length: dim }, () => n);
 const reply = (body: unknown, status = 200): ReturnType<FetchLike> =>
@@ -47,5 +47,29 @@ describe("callLocalEmbeddings", () => {
     expect([0, 429, 500, 503].every(isTransientEmbedError)).toBe(true);
     expect([400, 404, INVALID_RESPONSE].some(isTransientEmbedError)).toBe(false);
     expect(embeddingsUrl("http://x/v1")).toBe("http://x/v1/embeddings");
+  });
+});
+
+describe("embedFromEnv e gateway Lovable AI", () => {
+  const env = (o: Record<string, string>) => (k: string) => o[k];
+
+  it("con LOVABLE_API_KEY e senza URL locale: gateway, gemini-embedding-001 a 1024 valori", () => {
+    expect(embedFromEnv(env({ LOVABLE_API_KEY: "K" }))).toEqual({
+      baseUrl: "https://ai.gateway.lovable.dev/v1",
+      model: "google/gemini-embedding-001",
+      apiKey: "K",
+      dimensions: EMBED_DIM,
+    });
+  });
+
+  it("con un URL locale vince il modello locale (bge-m3), senza `dimensions`", () => {
+    const c = embedFromEnv(env({ LOVABLE_API_KEY: "K", LOCAL_LLM_URL: "http://pc/v1", LOCAL_LLM_API_KEY: "L" }));
+    expect(c).toEqual({ baseUrl: "http://pc/v1", model: "bge-m3", apiKey: "L" });
+  });
+
+  it("`dimensions` viaggia nel corpo solo se configurata", async () => {
+    const f = vi.fn<FetchLike>(() => reply({ data: [{ index: 0, embedding: vec(1) }] }));
+    await callLocalEmbeddings(["a"], { ...cfg, dimensions: EMBED_DIM }, f);
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ model: "bge-m3", input: ["a"], dimensions: EMBED_DIM });
   });
 });

@@ -17,6 +17,10 @@ export interface LocalLlmConfig {
   jsonMode: "json_object" | "none";
   /** Tetto di attesa di una singola richiesta (ms): un modello locale può essere lento, ma la funzione non deve restare appesa. */
   timeoutMs: number;
+  /** Chi risponde: il gateway Lovable AI (Gemini) o un modello locale. Predefinito `local`. */
+  provider?: "lovable" | "local";
+  /** Inoltra il campo `reasoning` (thinking di Gemini) al server: solo il gateway Lovable lo capisce, i server locali lo ignorano. */
+  passReasoning?: boolean;
 }
 
 /** Modelli per compito. Se un compito non ha un modello dedicato si usa `text`. */
@@ -56,16 +60,46 @@ export type FetchLike = (url: string, init: { method: string; headers: Record<st
 export const INVALID_RESPONSE = 422;
 export const DEFAULT_TIMEOUT_MS = 120_000;
 
-/** Legge configurazione e modelli da una funzione `get` (in Deno: `(k) => Deno.env.get(k)`). */
+/** Gateway Lovable AI (compatibile OpenAI): si usa quando non c'è un modello locale (`LOCAL_LLM_URL`) e Lovable Cloud fornisce `LOVABLE_API_KEY`. */
+export const LOVABLE_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
+export const DEFAULT_GATEWAY_TEXT_MODEL = "google/gemini-2.5-flash-lite";
+export const DEFAULT_GATEWAY_CHAT_MODEL = "google/gemini-3.1-flash-lite";
+
+/** Il gateway vuole `google/<modello>`: le etichette del frontend (`gemini-3.1-flash-lite`) ricevono il prefisso. */
+export function toGatewayModel(name: string): string {
+  return name.includes("/") ? name : `google/${name}`;
+}
+
+/**
+ * Legge configurazione e modelli da una funzione `get` (in Deno: `(k) => Deno.env.get(k)`).
+ * Con `LOCAL_LLM_URL` si usa il modello locale (secret LOCAL_*); altrimenti, se c'è `LOVABLE_API_KEY` (Lovable Cloud), il gateway Lovable AI con
+ * i modelli Gemini di DiDi. I secret `LOCAL_LLM_MODEL*` valgono in entrambi i casi e sovrascrivono i modelli predefiniti.
+ */
 export function localLlmFromEnv(get: (key: string) => string | undefined): { cfg: LocalLlmConfig; models: LocalModels } {
-  const text = get("LOCAL_LLM_MODEL") || "";
   const timeout = Number(get("LOCAL_LLM_TIMEOUT_MS"));
+  const timeoutMs = Number.isFinite(timeout) && timeout > 0 ? timeout : DEFAULT_TIMEOUT_MS;
+  const lovableKey = get("LOVABLE_API_KEY") || "";
+  if (!get("LOCAL_LLM_URL") && lovableKey) {
+    const text = get("LOCAL_LLM_MODEL") || DEFAULT_GATEWAY_TEXT_MODEL;
+    const chatLabel = get("MODEL_CHAT");
+    return {
+      cfg: { baseUrl: LOVABLE_GATEWAY_URL, apiKey: lovableKey, jsonMode: "json_object", timeoutMs, provider: "lovable", passReasoning: true },
+      models: {
+        text,
+        chat: get("LOCAL_LLM_MODEL_CHAT") || (chatLabel ? toGatewayModel(chatLabel) : DEFAULT_GATEWAY_CHAT_MODEL),
+        vision: get("LOCAL_LLM_MODEL_VISION") || text,
+        contextualize: get("LOCAL_LLM_MODEL_CONTEXTUALIZE") || text,
+      },
+    };
+  }
+  const text = get("LOCAL_LLM_MODEL") || "";
   return {
     cfg: {
       baseUrl: get("LOCAL_LLM_URL") || "",
       apiKey: get("LOCAL_LLM_API_KEY") || undefined,
       jsonMode: get("LOCAL_LLM_JSON_MODE") === "none" ? "none" : "json_object",
-      timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : DEFAULT_TIMEOUT_MS,
+      timeoutMs,
+      provider: "local",
     },
     models: {
       text,
@@ -94,7 +128,7 @@ export function stripThinking(text: string): string {
 }
 
 export async function callLocalChat(
-  opts: { model: string; messages: OpenAIMessage[]; temperature?: number; jsonMode?: boolean; maxTokens?: number },
+  opts: { model: string; messages: OpenAIMessage[]; temperature?: number; jsonMode?: boolean; maxTokens?: number; reasoning?: Record<string, unknown> },
   cfg: LocalLlmConfig,
   fetchImpl: FetchLike,
 ): Promise<LocalChatResult> {
@@ -106,6 +140,7 @@ export async function callLocalChat(
   const body: Record<string, unknown> = { model: opts.model, messages: opts.messages, stream: false };
   if (opts.temperature !== undefined) body.temperature = opts.temperature;
   if (opts.maxTokens !== undefined) body.max_tokens = opts.maxTokens;
+  if (opts.reasoning && cfg.passReasoning) body.reasoning = opts.reasoning;
   if (opts.jsonMode && cfg.jsonMode === "json_object") body.response_format = { type: "json_object" };
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;

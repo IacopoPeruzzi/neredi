@@ -18,6 +18,8 @@ export interface LocalEmbedConfig {
   model: string;
   /** Facoltativa: inviata come `Authorization: Bearer` (serve se il server locale è esposto in rete dietro una chiave). */
   apiKey?: string;
+  /** Facoltativa: valori richiesti al server (Matryoshka). Serve al gateway Lovable (gemini-embedding-001 → 1024); i server locali la ignorano. */
+  dimensions?: number;
 }
 
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{
@@ -36,6 +38,21 @@ export interface LocalEmbedResult {
 }
 
 export const INVALID_RESPONSE = 422;
+export const GATEWAY_EMBED_URL = "https://ai.gateway.lovable.dev/v1";
+export const DEFAULT_GATEWAY_EMBED_MODEL = "google/gemini-embedding-001";
+
+/**
+ * Configurazione dell'embedding dai secret. Con LOCAL_EMBED_URL / LOCAL_LLM_URL si usa il modello locale (bge-m3 predefinito);
+ * altrimenti, con `LOVABLE_API_KEY` (Lovable Cloud), il gateway Lovable AI con gemini-embedding-001 a 1024 valori.
+ */
+export function embedFromEnv(get: (key: string) => string | undefined): LocalEmbedConfig {
+  const localUrl = get("LOCAL_EMBED_URL") || get("LOCAL_LLM_URL") || "";
+  const lovableKey = get("LOVABLE_API_KEY") || "";
+  if (!localUrl && lovableKey) {
+    return { baseUrl: GATEWAY_EMBED_URL, model: get("LOCAL_EMBED_MODEL") || DEFAULT_GATEWAY_EMBED_MODEL, apiKey: lovableKey, dimensions: EMBED_DIM };
+  }
+  return { baseUrl: localUrl, model: get("LOCAL_EMBED_MODEL") || DEFAULT_EMBED_MODEL, apiKey: get("LOCAL_EMBED_API_KEY") || get("LOCAL_LLM_API_KEY") || undefined };
+}
 
 export function embeddingsUrl(baseUrl: string): string {
   return `${baseUrl.replace(/\/+$/, "")}/embeddings`;
@@ -55,7 +72,7 @@ export async function callLocalEmbeddings(input: string[], cfg: LocalEmbedConfig
 
   let res: Awaited<ReturnType<FetchLike>>;
   try {
-    res = await fetchImpl(embeddingsUrl(cfg.baseUrl), { method: "POST", headers, body: JSON.stringify({ model: cfg.model, input }) });
+    res = await fetchImpl(embeddingsUrl(cfg.baseUrl), { method: "POST", headers, body: JSON.stringify(cfg.dimensions ? { model: cfg.model, input, dimensions: cfg.dimensions } : { model: cfg.model, input }) });
   } catch (e) {
     return fail(0, `modello locale non raggiungibile: ${(e as Error).message}`.slice(0, 300));
   }

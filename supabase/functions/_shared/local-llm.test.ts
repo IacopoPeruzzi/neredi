@@ -6,6 +6,8 @@ import {
   isTransientLlmError,
   stripThinking,
   toGeminiFinishReason,
+  toGatewayModel,
+  LOVABLE_GATEWAY_URL,
   INVALID_RESPONSE,
   DEFAULT_TIMEOUT_MS,
   type FetchLike,
@@ -61,7 +63,7 @@ describe("local-llm — configurazione e utilità", () => {
   it("dall'ambiente: un solo modello basta, gli altri compiti lo ereditano", () => {
     const env: Record<string, string> = { LOCAL_LLM_URL: "http://pc:11434/v1", LOCAL_LLM_MODEL: "qwen3", LOCAL_LLM_MODEL_VISION: "qwen2.5vl" };
     const { cfg: c, models } = localLlmFromEnv((k) => env[k]);
-    expect(c).toEqual({ baseUrl: "http://pc:11434/v1", apiKey: undefined, jsonMode: "json_object", timeoutMs: DEFAULT_TIMEOUT_MS });
+    expect(c).toEqual({ baseUrl: "http://pc:11434/v1", apiKey: undefined, jsonMode: "json_object", timeoutMs: DEFAULT_TIMEOUT_MS, provider: "local" });
     expect(models).toEqual({ text: "qwen3", chat: "qwen3", vision: "qwen2.5vl", contextualize: "qwen3" });
     expect(localLlmFromEnv((k) => ({ LOCAL_LLM_JSON_MODE: "none", LOCAL_LLM_TIMEOUT_MS: "300000" } as Record<string, string>)[k]).cfg).toMatchObject({ jsonMode: "none", timeoutMs: 300000 });
   });
@@ -73,5 +75,47 @@ describe("local-llm — configurazione e utilità", () => {
     expect([400, 404, INVALID_RESPONSE].some(isTransientLlmError)).toBe(false);
     expect(["stop", "length", "content_filter", ""].map(toGeminiFinishReason)).toEqual(["STOP", "MAX_TOKENS", "SAFETY", "STOP"]);
     expect(stripThinking("<think>senza fine")).toBe("");
+  });
+});
+
+describe("gateway Lovable AI", () => {
+  const env = (o: Record<string, string>) => (k: string) => o[k];
+
+  it("senza LOCAL_LLM_URL e con LOVABLE_API_KEY usa il gateway con i modelli Gemini e inoltra il reasoning", () => {
+    const { cfg, models } = localLlmFromEnv(env({ LOVABLE_API_KEY: "K" }));
+    expect(cfg).toMatchObject({ baseUrl: LOVABLE_GATEWAY_URL, apiKey: "K", provider: "lovable", passReasoning: true, jsonMode: "json_object" });
+    expect(models).toEqual({
+      text: "google/gemini-2.5-flash-lite",
+      chat: "google/gemini-3.1-flash-lite",
+      vision: "google/gemini-2.5-flash-lite",
+      contextualize: "google/gemini-2.5-flash-lite",
+    });
+  });
+
+  it("MODEL_CHAT e i secret LOCAL_LLM_MODEL* sovrascrivono i modelli predefiniti del gateway", () => {
+    const { models } = localLlmFromEnv(env({ LOVABLE_API_KEY: "K", MODEL_CHAT: "gemini-3-flash-preview", LOCAL_LLM_MODEL_VISION: "google/gemini-2.5-flash" }));
+    expect(models.chat).toBe("google/gemini-3-flash-preview");
+    expect(models.vision).toBe("google/gemini-2.5-flash");
+  });
+
+  it("con LOCAL_LLM_URL vince il modello locale anche se c'è LOVABLE_API_KEY", () => {
+    const { cfg, models } = localLlmFromEnv(env({ LOVABLE_API_KEY: "K", LOCAL_LLM_URL: "http://pc/v1", LOCAL_LLM_MODEL: "qwen" }));
+    expect(cfg).toMatchObject({ baseUrl: "http://pc/v1", provider: "local" });
+    expect(cfg.apiKey).toBeUndefined();
+    expect(cfg.passReasoning).toBeUndefined();
+    expect(models.text).toBe("qwen");
+  });
+
+  it("toGatewayModel aggiunge google/ solo se manca", () => {
+    expect(toGatewayModel("gemini-2.5-pro")).toBe("google/gemini-2.5-pro");
+    expect(toGatewayModel("google/gemini-2.5-pro")).toBe("google/gemini-2.5-pro");
+  });
+
+  it("il reasoning parte solo se la configurazione lo inoltra", async () => {
+    const f = vi.fn<FetchLike>(() => reply(okBody("x")));
+    await callLocalChat({ model: "m", messages: msgs, reasoning: { effort: "low" } }, cfg, f);
+    expect(JSON.parse(f.mock.calls[0][1].body).reasoning).toBeUndefined();
+    await callLocalChat({ model: "m", messages: msgs, reasoning: { effort: "low" } }, { ...cfg, passReasoning: true }, f);
+    expect(JSON.parse(f.mock.calls[1][1].body).reasoning).toEqual({ effort: "low" });
   });
 });

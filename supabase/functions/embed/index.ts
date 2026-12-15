@@ -1,6 +1,7 @@
 // Supabase Edge Function: /functions/v1/embed
-// Genera embedding vettoriali per il RAG con il MODELLO LOCALE di NeReDi (API compatibile OpenAI: Ollama, LM Studio,
-// llama.cpp server, vLLM), tramite supabase/functions/_shared/local-embed.ts. In DiDi passava dal ponte Lovable → Gemini.
+// Genera embedding vettoriali per il RAG tramite supabase/functions/_shared/local-embed.ts (API compatibile OpenAI).
+// Su Lovable Cloud: gateway Lovable AI, google/gemini-embedding-001 a 1024 valori (LOVABLE_API_KEY è automatica).
+// Con LOCAL_EMBED_URL / LOCAL_LLM_URL: modello locale (Ollama, LM Studio, llama.cpp server, vLLM).
 //
 // Secret (Supabase → Edge Functions → Secrets):
 //   LOCAL_EMBED_URL      (predefinito: LOCAL_LLM_URL) base dell'API raggiungibile DA SUPABASE, es. https://<tunnel-del-pc>/v1 (localhost NON funziona
@@ -18,12 +19,10 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { denyIfNotApproved } from "../_shared/access.ts";
-import { callLocalEmbeddings, DEFAULT_EMBED_MODEL, EMBED_DIM, INVALID_RESPONSE } from "../_shared/local-embed.ts";
+import { callLocalEmbeddings, embedFromEnv, EMBED_DIM, INVALID_RESPONSE } from "../_shared/local-embed.ts";
 
-// Di solito embedding e chat stanno sullo stesso server locale: se LOCAL_EMBED_URL/API_KEY mancano si usano quelli della chat (LOCAL_LLM_*).
-const LOCAL_EMBED_URL = Deno.env.get("LOCAL_EMBED_URL") || Deno.env.get("LOCAL_LLM_URL") || "";
-const LOCAL_EMBED_MODEL = Deno.env.get("LOCAL_EMBED_MODEL") || DEFAULT_EMBED_MODEL;
-const LOCAL_EMBED_API_KEY = Deno.env.get("LOCAL_EMBED_API_KEY") || Deno.env.get("LOCAL_LLM_API_KEY") || undefined;
+// Modello locale se c'è LOCAL_EMBED_URL / LOCAL_LLM_URL; altrimenti gateway Lovable AI (LOVABLE_API_KEY, fornita da Lovable Cloud).
+const EMBED_CFG = embedFromEnv((k) => Deno.env.get(k));
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -89,7 +88,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // 3) Modello locale. La dimensione (1024) e il numero di vettori sono già verificati da callLocalEmbeddings: niente adattamenti.
-  const r = await callLocalEmbeddings(inputs, { baseUrl: LOCAL_EMBED_URL, model: LOCAL_EMBED_MODEL, apiKey: LOCAL_EMBED_API_KEY }, fetch);
+  const r = await callLocalEmbeddings(inputs, EMBED_CFG, fetch);
   if (!r.ok) {
     console.error(`[embed] FAILED: status=${r.status}, message=${String(r.errorText).slice(0, 400)}`);
     const status = r.status === 0 || r.status === INVALID_RESPONSE || r.status >= 500 ? 502 : 500;
@@ -99,7 +98,7 @@ Deno.serve(async (req: Request) => {
 
   return corsJson({
     embeddings,
-    model: LOCAL_EMBED_MODEL,
+    model: EMBED_CFG.model,
     dimensions: EMBED_DIM,
     count: embeddings.length,
     fallback_used: false, // manteniamo il campo per compatibilità coi consumer esistenti

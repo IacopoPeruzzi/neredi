@@ -5,8 +5,8 @@
 //   IN  { model, contents, config }  — formato Gemini: contents con parts {text} e {inlineData: immagine}, config con systemInstruction,
 //                                      temperature, maxOutputTokens, responseMimeType, tools, reasoning
 //   OUT { text, candidates, usageMetadata, modelUsed, keyUsed }  — oppure { error, retryable } con lo stato HTTP.
-// `reasoning` (il «thinking» di Gemini) non ha un equivalente standard nell'API compatibile OpenAI e si ignora: con un modello
-// ragionante il ragionamento, se arriva nel testo fra <think>, viene tolto (local-llm.ts).
+// `reasoning` (il «thinking» di Gemini) si inoltra solo al gateway Lovable AI (cfg.passReasoning); con un modello locale non ha un
+// equivalente standard e si ignora: se il ragionamento arriva nel testo fra <think>, viene tolto (local-llm.ts).
 
 import { geminiContentsToMessages } from "../_shared/messages.ts";
 import { callLocalChat, hasImages, isTransientLlmError, toGeminiFinishReason, type FetchLike, type LocalLlmConfig, type LocalModels } from "../_shared/local-llm.ts";
@@ -46,7 +46,7 @@ export async function handleInference(body: unknown, d: ProxyDeps): Promise<Prox
   if (wantsWebSearch(tools)) {
     return {
       status: 501,
-      body: { error: "La ricerca web non è disponibile con il modello locale: disattivala e invia di nuovo il messaggio.", retryable: false },
+      body: { error: "La ricerca web non è disponibile: disattivala e invia di nuovo il messaggio.", retryable: false },
     };
   }
 
@@ -57,13 +57,14 @@ export async function handleInference(body: unknown, d: ProxyDeps): Promise<Prox
   const temperature = typeof config.temperature === "number" ? config.temperature : undefined;
   const maxTokens = typeof config.maxOutputTokens === "number" ? config.maxOutputTokens : undefined;
   const jsonMode = config.responseMimeType === "application/json";
+  const reasoning = config.reasoning && typeof config.reasoning === "object" ? (config.reasoning as Record<string, unknown>) : undefined;
   const sleep = d.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
 
   let lastStatus = 0;
   let lastError = "";
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     if (attempt > 1) await sleep(RETRY_DELAY_MS);
-    const r = await callLocalChat({ model, messages, temperature, jsonMode, maxTokens }, d.cfg, d.fetchImpl);
+    const r = await callLocalChat({ model, messages, temperature, jsonMode, maxTokens, reasoning }, d.cfg, d.fetchImpl);
     if (r.ok && r.content.trim() !== "") {
       const finishReason = toGeminiFinishReason(r.finishReason);
       return {
@@ -78,7 +79,7 @@ export async function handleInference(body: unknown, d: ProxyDeps): Promise<Prox
             reasoningTokenCount: 0,
           },
           modelUsed: model,
-          keyUsed: "local",
+          keyUsed: d.cfg.provider === "lovable" ? "lovable" : "local",
         },
       };
     }
@@ -92,6 +93,8 @@ export async function handleInference(body: unknown, d: ProxyDeps): Promise<Prox
     lastStatus = r.status;
     lastError = r.errorText ?? "errore sconosciuto";
     d.log?.(`[ai-proxy] modello «${model}» errore ${r.status}: ${lastError.slice(0, 200)}`);
+    // 402 = crediti Lovable AI esauriti: ritentare non serve.
+    if (r.status === 402) return { status: 402, body: { error: "Crediti AI Lovable esauriti. Riprova più tardi.", retryable: false } };
     if (r.timedOut || !isTransientLlmError(r.status)) break;
   }
 
