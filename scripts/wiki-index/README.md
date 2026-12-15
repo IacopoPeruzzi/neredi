@@ -9,7 +9,7 @@ La stessa wiki finisce nel database due volte, con due script che leggono i file
   prende i chunk della wiki sopra soglia (al massimo 3) e la chat li passa al modello come «[RIFERIMENTI DALLA WIKI DI LIBRERIA]»; il modello
   cita `[Titolo]`, che le citazioni rendono cliccabile perché coincide con il titolo dell'articolo in libreria.
 
-**Sorgenti** (`paths.ts`): il vault `wiki_neredi/wiki` accanto al repository (`NEREDI_WIKI_DIR` per spostarlo; sottocartelle comprese, solo le
+**Sorgenti** (`paths.ts`): la cartella `wiki/` del repository, copia del vault `wiki_neredi/wiki` (`NEREDI_WIKI_DIR` per leggerne un altro; sottocartelle comprese, solo le
 pagine con il tag `fisioterapia`) e la cartella `wiki/` del repository (articoli di metodologia ereditati da DiDi). Id = `wiki-` + nome del file
 normalizzato; titolo = nome della pagina (regola di DiDi per i nomi `in-minuscolo-con-trattini`); categoria = cartella del vault. Due pagine con
 lo stesso id fermano tutto. Frontmatter tolto; nel testo per il RAG i `[[link]]` diventano testo e i callout etichette.

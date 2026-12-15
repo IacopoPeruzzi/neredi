@@ -5,21 +5,19 @@ La cartella `wiki/` di questo repository è il **vault Obsidian** della Knowledg
 ## Stato attuale
 
 La Knowledge Base di NeReDi è il vault **`wiki_neredi`** (cartella accanto a questo repository, curata con il flusso «LLM Wiki» descritto nel suo `CLAUDE.md`):
-condizioni, regioni anatomiche, concetti e pagine-fonte di fisioterapia muscoloscheletrica, in italiano. Questa cartella `wiki/` contiene ancora gli articoli di metodologia
-ereditati da DiDi (`diagnostic-reasoning`, `diagnostic-reasoning-strategies`, `cognitive-biases-diagnostic-reasoning`, `cognitive_bias`) e `index.md`, in inglese,
-finché non c'è il «Documento bias» di NeReDi. Le due cartelle confluiscono nella stessa libreria e nello stesso indice RAG.
+condizioni, regioni anatomiche, concetti e pagine-fonte di fisioterapia muscoloscheletrica, in italiano. Questa cartella `wiki/` del repository è la **copia** del vault
+(`wiki/` del vault): gli articoli di metodologia ereditati da DiDi sono stati sostituiti. Per aggiornarla dopo aver lavorato nel vault: `scripts/sync-wiki.sh`, poi commit.
 
 ## Sorgenti e regole dell'indice RAG (verificate sul codice)
 
-- **Due sorgenti, un solo elenco** (`scripts/wiki-index/paths.ts`, `source.ts`): il vault di NeReDi `wiki_neredi/wiki` accanto al repository
-  (schema del vault nel suo `CLAUDE.md`: sottocartelle `condizioni/`, `regioni/`, `concetti/`, `fonti/`, `entita/`, `sintesi/`) e questa cartella `wiki/`.
-  Dal vault entrano **solo le pagine con il tag `fisioterapia`** nel frontmatter: restano fuori le pagine sul metodo (LLM Wiki, Memex, Obsidian…) e `panoramica.md`.
+- **Una sorgente** (`scripts/wiki-index/paths.ts`, `source.ts`): questa cartella `wiki/` (schema del vault nel suo `CLAUDE.md`: sottocartelle `condizioni/`, `regioni/`, `concetti/`, `fonti/`, `entita/`, `sintesi/`;
+  `NEREDI_WIKI_DIR` per leggere un altro vault). **Entrano solo le pagine con il tag `fisioterapia`** nel frontmatter: restano fuori le pagine sul metodo (LLM Wiki, Memex, Obsidian…) e `panoramica.md`.
 - **Regole uniche** in `src/lib/wiki/kb.ts`, usate da libreria (`seed-wiki.ts`), indice RAG (`build.ts`) e grafo (`useWiki.ts`):
   - id = `wiki-` + nome del file normalizzato (minuscolo, senza accenti, trattini): `Sindrome del piriforme.md` → `wiki-sindrome-del-piriforme`. Lo stesso per i bersagli dei `[[link]]`.
   - titolo (libreria e citazioni `[Titolo]` in chat) = nome della pagina così com'è; per i nomi `in-minuscolo-con-trattini` resta la regola di DiDi (`shoulder-impingement` → `SHOULDER IMPINGEMENT`).
     Non rinominare le pagine dopo la pubblicazione.
-  - categoria = cartella del vault (Condizioni, Regioni, Concetti, Fonti, Entità, Sintesi); questa cartella `wiki/` = Metodologia.
-  - due pagine con lo stesso id (anche fra le due sorgenti) fermano build e seed.
+  - categoria = sottocartella (Condizioni, Regioni, Concetti, Fonti, Entità, Sintesi); pagine nella radice = Generale.
+  - due pagine con lo stesso id fermano build e seed.
 - **Testo per il RAG:** frontmatter tolto; `[[Pagina|testo]]` → testo, `[[Pagina]]` → Pagina (le citazioni delle fonti come `([[Fonte - …]])` restano leggibili);
   callout `> [!warning] Contraddizione` → `> **Contraddizione:**`. In libreria l'articolo resta con i `[[link]]`, che formano il grafo.
 - **`index.md` non viene indicizzato** (è solo navigazione). Ogni altro `.md` delle sorgenti sì: niente appunti di lavoro, bozze o template.
