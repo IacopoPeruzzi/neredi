@@ -6,11 +6,11 @@ La cartella `wiki/` di questo repository è il **vault Obsidian** della Knowledg
 
 La Knowledge Base di NeReDi è il vault **`wiki_neredi`** (cartella accanto a questo repository, curata con il flusso «LLM Wiki» descritto nel suo `CLAUDE.md`):
 condizioni, regioni anatomiche, concetti e pagine-fonte di fisioterapia muscoloscheletrica, in italiano. Questa cartella `wiki/` del repository è la **copia** del vault
-(`wiki/` del vault): gli articoli di metodologia ereditati da DiDi sono stati sostituiti. Per aggiornarla dopo aver lavorato nel vault: `scripts/sync-wiki.sh`, poi commit.
+(`wiki/` del vault): gli articoli di metodologia ereditati da DiDi (bias cognitivi, ragionamento diagnostico) stanno in `wiki-metodologia/`, che il sync non tocca e che resta una seconda sorgente dell'indice. Per aggiornarla dopo aver lavorato nel vault: `scripts/sync-wiki.sh`, poi commit.
 
 ## Sorgenti e regole dell'indice RAG (verificate sul codice)
 
-- **Una sorgente** (`scripts/wiki-index/paths.ts`, `source.ts`): questa cartella `wiki/` (schema del vault nel suo `CLAUDE.md`: sottocartelle `condizioni/`, `regioni/`, `concetti/`, `fonti/`, `entita/`, `sintesi/`;
+- **Due sorgenti** (`scripts/wiki-index/paths.ts`, `source.ts`): questa cartella `wiki/` più `wiki-metodologia/` (schema del vault nel suo `CLAUDE.md`: sottocartelle `condizioni/`, `regioni/`, `concetti/`, `fonti/`, `entita/`, `sintesi/`;
   `NEREDI_WIKI_DIR` per leggere un altro vault). **Entrano solo le pagine con il tag `fisioterapia`** nel frontmatter: restano fuori le pagine sul metodo (LLM Wiki, Memex, Obsidian…) e `panoramica.md`.
 - **Regole uniche** in `src/lib/wiki/kb.ts`, usate da libreria (`seed-wiki.ts`), indice RAG (`build.ts`) e grafo (`useWiki.ts`):
   - id = `wiki-` + nome del file normalizzato (minuscolo, senza accenti, trattini): `Sindrome del piriforme.md` → `wiki-sindrome-del-piriforme`. Lo stesso per i bersagli dei `[[link]]`.

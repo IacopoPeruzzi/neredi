@@ -37,7 +37,7 @@ mitiga i bias cognitivi. Gestisce pazienti, documenti e chat con citazioni clicc
   `src/config/nerediPrompt.ts` (`NEREDI_PROMPT`); l'appendice è in `src/lib/ai/prompts.ts`. Non modificare il testo senza una decisione esplicita e senza aggiornare `prompts.test.ts`.
 - **Citazioni:** identiche a DiDi. Documenti caricati `[NomeFile.ext]`, passaggi della libreria `[TITOLO ARTICOLO]`, nessun numero di pagina; la pipeline è in
   `src/lib/chat/citations.ts` (**area fragile**: leggi `docs/legacy/agent_base_legacy/wiki/citations.md` prima di toccarla).
-- **Knowledge Base (07/12/2026):** la cartella `wiki/` del repository, copia del vault `wiki_neredi/wiki` (solo pagine col tag `fisioterapia`; si aggiorna con `scripts/sync-wiki.sh`; gli articoli ereditati da DiDi sono stati tolti);
+- **Knowledge Base (07/12/2026):** la cartella `wiki/` del repository, copia del vault `wiki_neredi/wiki` (solo pagine col tag `fisioterapia`; si aggiorna con `scripts/sync-wiki.sh`; gli articoli ereditati da DiDi su bias cognitivi e ragionamento diagnostico stanno in `wiki-metodologia/`, seconda sorgente dell'indice, non toccata dal sync);
   regole in [`docs/KB_OBSIDIAN.md`](docs/KB_OBSIDIAN.md). Libreria e RAG funzionano come in DiDi (`wiki_articles` per libreria/grafo/citazioni, `wiki_chunks` per il RAG), ma le due copie
   vengono da **un solo lettore** (`scripts/wiki-index/source.ts`, regole in `src/lib/wiki/kb.ts`, usate anche dal grafo in `useWiki.ts`). **L'importazione nel database è rimandata.**
 - **Modello AI locale (decisione del 07/12/2026):** niente Gemini né Lovable; tutta l'AI passa da un modello locale su un PC, con l'API compatibile OpenAI.
