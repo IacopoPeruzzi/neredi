@@ -1,8 +1,8 @@
 ---
 tipo: concetto
 aliases: [bandiere rosse, red flag, segni d'allarme, patologia grave]
-fonti: ["[[Fonte - Dawod 2025 - Dolore muscoloscheletrico con reperti normali]]", "[[Fonte - Reddy 2026 - Sarcoma del femore simulante distorsione MCL]]", "[[Fonte - Mourad 2023 - Disfunzioni autonomiche cervicali]]", "[[Fonte - Crookes 2023 - Dolore cronico di spalla]]", "[[Fonte - Zheng 2026 - Malformazione arterovenosa plantare]]", "[[Fonte - Foster 2023 - Dolore poliarticolare nell'adulto]]", "[[Fonte - Petty e Ryder (manuale, 5ª ed.)]]", "[[Fonte - Gao 2025 - Ernia discale e prostatite cronica]]", "[[Fonte - Kondo 2026 - Spondilite anchilosante a esordio tardivo]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Dawod 2025 - Dolore muscoloscheletrico con reperti normali]]", "[[Fonte - Reddy 2026 - Sarcoma del femore simulante distorsione MCL]]", "[[Fonte - Mourad 2023 - Disfunzioni autonomiche cervicali]]", "[[Fonte - Crookes 2023 - Dolore cronico di spalla]]", "[[Fonte - Zheng 2026 - Malformazione arterovenosa plantare]]", "[[Fonte - Foster 2023 - Dolore poliarticolare nell'adulto]]", "[[Fonte - Petty e Ryder (manuale, 5ª ed.)]]", "[[Fonte - Gao 2025 - Ernia discale e prostatite cronica]]", "[[Fonte - Kondo 2026 - Spondilite anchilosante a esordio tardivo]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Groesch 2026 - Discinesia scapolare da paralisi del nervo accessorio]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, red-flags, hub]
 ---
 
@@ -44,6 +44,7 @@ Segni e sintomi che fanno sospettare una **patologia grave** (tumore, infezione,
 | Ginocchio | esame incoerente, dolore ingravescente, pattern \"tarlato\" in radiografia | [[Fonte - Reddy 2026 - Sarcoma del femore simulante distorsione MCL]] |
 | Piede | lesione calda, pulsatile, recidivante; mancata risposta alla terapia per cellulite | [[Fonte - Zheng 2026 - Malformazione arterovenosa plantare]] |
 | Poliarticolare | tumefazione calda, rigidità mattutina ≥1 ora, sintomi sistemici ed extra-articolari | [[Fonte - Foster 2023 - Dolore poliarticolare nell'adulto]] |
+| Spalla e collo | atrofia del trapezio o debolezza asimmetrica con protrazione scapolare compensatoria (neuropatia del nervo accessorio spinale): contattare il medico per elettromiografia | [[Fonte - Groesch 2026 - Discinesia scapolare da paralisi del nervo accessorio]] |
 
 ## Stratificazione
 - Dutton non usa una scala numerica: chiede di valutare i **cluster** di segni e non la singola risposta ([[Fonte - Dutton cap. 5 - Diagnosi differenziale]]).

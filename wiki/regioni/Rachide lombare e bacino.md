@@ -1,8 +1,8 @@
 ---
 tipo: regione
 aliases: [lombare, lombalgia, low back pain, LBP, bacino, sacroiliaca, pelvi]
-fonti: ["[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]", "[[Fonte - Fukuda 2025 - Lesione apofisaria del processo trasverso di L5]]", "[[Fonte - Kondo 2026 - Spondilite anchilosante a esordio tardivo]]", "[[Fonte - Banjade 2025 - Osteite condensante dell'ileo]]", "[[Fonte - Gao 2025 - Ernia discale e prostatite cronica]]", "[[Fonte - Maselli 2021 - Sindrome di Haglund scambiata per lombalgia]]", "[[Fonte - Dutton (manuale, 6ª ed.)]]", "[[Fonte - Magee e Manske (manuale, 7ª ed.)]]", "[[Fonte - Petty e Ryder (manuale, 5ª ed.)]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]", "[[Fonte - Fukuda 2025 - Lesione apofisaria del processo trasverso di L5]]", "[[Fonte - Kondo 2026 - Spondilite anchilosante a esordio tardivo]]", "[[Fonte - Banjade 2025 - Osteite condensante dell'ileo]]", "[[Fonte - Gao 2025 - Ernia discale e prostatite cronica]]", "[[Fonte - Maselli 2021 - Sindrome di Haglund scambiata per lombalgia]]", "[[Fonte - Dutton (manuale, 6ª ed.)]]", "[[Fonte - Magee e Manske (manuale, 7ª ed.)]]", "[[Fonte - Petty e Ryder (manuale, 5ª ed.)]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]", "[[Fonte - McClintock 2026 - Postura lombare reale dopo fisioterapia]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, regione/lombare-bacino]
 ---
 
@@ -28,6 +28,9 @@ tags: [fisioterapia, regione/lombare-bacino]
 | Claudicatio delle gambe | vascolare o neurogena (tabella sotto) | [[Fonte - Dutton cap. 5 - Diagnosi differenziale]] |
 | Dolore gluteo con SLR, flessione d'anca e del tronco limitati, gonfiore gluteo | **segno del gluteo**: osteomielite, frattura, ascesso, tumore | [[Fonte - Dutton cap. 5 - Diagnosi differenziale]] |
 | \"Lombalgia\" con dolore al tallone in un runner | causa distale (sindrome di Haglund) | [[Fonte - Maselli 2021 - Sindrome di Haglund scambiata per lombalgia]] |
+| Lombalgia assiale con imaging negativo, dolorabilità sulla cresta iliaca posteriore, Tinel positivo, nessun beneficio da infiltrazioni sacroiliache | [[Sindrome da intrappolamento del nervo cluneo superiore]] (il dolore raramente supera il ginocchio) | [[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]] |
+| «Sciatica» con esame neurologico normale, FAIR, Pace e *seated piriformis stretch* positivi, calcificazione vicino al sacro | sindrome glutea profonda da calcificazione del legamento sacrospinoso ([[Sindrome del piriforme]]) | [[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]] |
+| Lombalgia cronica evocata dal movimento: cosa fa davvero il paziente durante la giornata | misura della postura con sensori (ricerca, non ancora pratica clinica) → [[Postura lombare e sensori indossabili]] | [[Fonte - McClintock 2026 - Postura lombare reale dopo fisioterapia]] |
 
 ## Claudicatio: vascolare o neurogena?
 Tabella 5-26 di [[Fonte - Dutton cap. 5 - Diagnosi differenziale]]:
@@ -44,7 +47,7 @@ Tabella 5-26 di [[Fonte - Dutton cap. 5 - Diagnosi differenziale]]:
 - La claudicatio ischemica del plesso lombosacrale dà sintomi in salita e in bicicletta; la stenosi spinale in discesa, e in bicicletta il paziente pedala a lungo senza disturbi ([[Fonte - Dutton cap. 5 - Diagnosi differenziale]]).
 
 ## Condizioni
-[[Radicolopatia lombosacrale]] · [[Disfunzione dell'articolazione sacroiliaca]] · [[Spondiloartrite assiale]] · [[Sindrome del piriforme]] · [[Lesioni ossee da stress]] (spondilolisi)
+[[Radicolopatia lombosacrale]] · [[Disfunzione dell'articolazione sacroiliaca]] · [[Spondiloartrite assiale]] · [[Sindrome del piriforme]] · [[Lesioni ossee da stress]] (spondilolisi) · [[Sindrome da intrappolamento del nervo cluneo superiore]]
 
 ## Red flags
 Sintomi della cauda equina; indici di infiammazione molto elevati; vedi [[Red flags]]. La lombalgia ha una causa meccanica nella maggior parte dei casi, ma in una piccola percentuale dipende da patologie spinali non meccaniche (neoplasia, infezione, artrite infiammatoria, frattura) o viscerali ([[Fonte - Dutton cap. 5 - Diagnosi differenziale]]). Il mieloma multiplo all'inizio può passare per un banale mal di schiena ([[Fonte - Dutton cap. 5 - Diagnosi differenziale]]).

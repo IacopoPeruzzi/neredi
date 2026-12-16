@@ -2,8 +2,8 @@
 tipo: condizione
 aliases: [piriformis syndrome, sindrome glutea profonda, deep gluteal syndrome, DGS, sciatica extraspinale]
 regioni: ["[[Anca e regione glutea]]"]
-fonti: ["[[Fonte - Hammad 2026 - Ipertrofia del piriforme]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Hammad 2026 - Ipertrofia del piriforme]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, sciatica]
 ---
 
@@ -41,5 +41,14 @@ Ipertrofia, sovraccarico (forse la causa più comune), trauma gluteo con cicatri
 ## Quando sospettarla
 > Sciatica severa e refrattaria, imaging lombare non diagnostico, trattamenti sul rachide falliti ([[Fonte - Hammad 2026 - Ipertrofia del piriforme]]).
 
+## Sindrome glutea profonda: non solo il muscolo
+- Il termine «sindrome del piriforme» suggerisce un'origine solo muscolare, mentre nello spazio gluteo profondo il nervo sciatico può essere compresso anche da bande fibrovascolari, anomalie vascolari, cicatrici e altri muscoli ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]).
+- Un caso descrive la **calcificazione del legamento sacrospinoso** come causa primaria: sciatica severa con esame neurologico normale, FAIR, *Pace sign* e *seated piriformis stretch* positivi; SLR non testabile; test sacroiliaci positivi; ecografia con focus calcifico di circa 10 × 3 mm e nervo di 12 mm contro 8 mm controlaterale, con scorrimento ridotto in manovra FAIR ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]). Vedi anche [[Patologia calcifica da idrossiapatite]].
+- Prima della diagnosi, tre mesi di cure rivolte alla colonna (epidurali, FANS, manipolazioni, onde d'urto lombari) non avevano aiutato: lo stesso schema del caso di Hammad ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]).
+- Trattamento riportato: tre sedute di *prolotherapy* eco-guidata (destrosio 10% con lidocaina) più riabilitazione; VAS da 10 a 1 a 3 mesi. **Un solo case report**, con trattamento multimodale ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]). Vedi [[Infiltrazioni e blocchi diagnostici]].
+- L'ecografia dinamica ha aiutato a vedere il nervo che non scorre ([[Ecografia muscoloscheletrica]]).
+
 ## Relazioni
 - [[Radicolopatia lombosacrale]] · [[Anca e regione glutea]] · [[Disfunzione dell'articolazione sacroiliaca]] (stessa regione, zona sciatica nella mappa di [[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]])
+
+Con cosa si confonde: [[Sindrome da intrappolamento del nervo cluneo superiore]] (dolore sulla cresta iliaca posteriore, non oltre il ginocchio)

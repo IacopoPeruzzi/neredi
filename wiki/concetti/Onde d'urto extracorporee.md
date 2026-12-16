@@ -1,8 +1,8 @@
 ---
 tipo: concetto
 aliases: [onde d'urto, ESWT, rESWT, extracorporeal shockwave therapy, terapia con onde d'urto]
-fonti: ["[[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]]", "[[Fonte - Voravitvet 2026 - Tendinite calcifica del piccolo rotondo]]", "[[Fonte - Millar 2026 - MTSS vs tendinopatia del tibiale posteriore]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]]", "[[Fonte - Voravitvet 2026 - Tendinite calcifica del piccolo rotondo]]", "[[Fonte - Millar 2026 - MTSS vs tendinopatia del tibiale posteriore]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, trattamento, terapia-fisica]
 ---
 
@@ -34,6 +34,8 @@ Nel wiki le ESWT poggiano su **due case report e due review narrative**. I due c
 
 > [!todo] Da verificare
 > Mancano fonti di livello alto (RCT, revisioni sistematiche), per esempio sulla tendinopatia calcifica di spalla, dove la letteratura è più ampia. Il riferimento citato da Millar, Rhim 2024 (*Br J Sports Med*, revisione sistematica sulle ESWT negli atleti), è un candidato per l'ingest.
+
+- Due case report descrivono onde d'urto senza beneficio duraturo quando la sede trattata era sbagliata: 2 cicli per un intrappolamento del nervo cluneo superiore ([[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]) e 4 sedute lombari per una calcificazione del legamento sacrospinoso ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]). Sono osservazioni incidentali, non test dell'efficacia.
 
 ## Relazioni
 - [[Patologia calcifica da idrossiapatite]]: l'indicazione più documentata nel wiki.

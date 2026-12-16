@@ -1,8 +1,8 @@
 ---
 tipo: concetto
 aliases: [direct access, accesso diretto al fisioterapista, self-referral, primo contatto]
-fonti: ["[[Fonte - Maselli 2021 - Sindrome di Haglund scambiata per lombalgia]]", "[[Fonte - Mourad 2023 - Disfunzioni autonomiche cervicali]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Maselli 2021 - Sindrome di Haglund scambiata per lombalgia]]", "[[Fonte - Mourad 2023 - Disfunzioni autonomiche cervicali]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Groesch 2026 - Discinesia scapolare da paralisi del nervo accessorio]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, accesso-diretto, professione]
 ---
 
@@ -22,6 +22,8 @@ Il paziente si rivolge al fisioterapista **senza prescrizione** o invio medico. 
 
 > [!question] Domanda aperta
 > Oltre al case report, il wiki cita lo studio di Childs solo attraverso il manuale. Il dato va controllato sulla fonte primaria e aggiornato: il manuale lo riporta dell'affermazione su sicurezza ed efficienza. Servono fonti di livello più alto (studi osservazionali, revisioni sistematiche sull'accesso diretto).
+
+- Il fisioterapista è stato il primo clinico a sospettare una paralisi del nervo accessorio spinale in un paziente inviato per «dolore cronico di spalla»; gli autori sottolineano l'importanza di riconoscerla soprattutto con l'accesso diretto ([[Fonte - Groesch 2026 - Discinesia scapolare da paralisi del nervo accessorio]]). Nel caso però il paziente era stato inviato, non era in accesso diretto.
 
 ## Relazioni
 - [[Filippo Maselli]] · [[Firas Mourad]] · [[Red flags]] · [[Diagnosi differenziale in fisioterapia]]

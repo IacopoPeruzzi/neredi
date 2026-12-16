@@ -1,8 +1,8 @@
 ---
 tipo: concetto
 aliases: [infiltrazione, blocco anestetico, blocco diagnostico, iniezione, corticosteroide, aspirazione, diagnostic injection]
-fonti: ["[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]", "[[Fonte - Liu 2026 - Spina tibiale e tendine tibiale posteriore]]", "[[Fonte - Jokela 2025 - Compressione del nervo safeno]]", "[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Pruski 2025 - Periartrite calcifica della prima MTF]]", "[[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]", "[[Fonte - Voravitvet 2026 - Tendinite calcifica del piccolo rotondo]]", "[[Fonte - Harris 2026 - Dolore radiale di polso]]", "[[Fonte - Hammad 2026 - Ipertrofia del piriforme]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]", "[[Fonte - Liu 2026 - Spina tibiale e tendine tibiale posteriore]]", "[[Fonte - Jokela 2025 - Compressione del nervo safeno]]", "[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Pruski 2025 - Periartrite calcifica della prima MTF]]", "[[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]", "[[Fonte - Voravitvet 2026 - Tendinite calcifica del piccolo rotondo]]", "[[Fonte - Harris 2026 - Dolore radiale di polso]]", "[[Fonte - Hammad 2026 - Ipertrofia del piriforme]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, diagnosi-differenziale, trattamento]
 ---
 
@@ -25,6 +25,8 @@ Se il dolore si riduce dopo un'infiltrazione di anestetico locale in una struttu
 
 Nello studio di Bai l'infiltrazione è lo **standard di riferimento**: rispetto a essa i test di provocazione tradizionali hanno AUC 0,597 e kappa 0,052 ([[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]). Vedi [[Test clinici]].
 
+- **Nervo cluneo superiore**: un blocco fluoroscopico e uno eco-guidato (bupivacaina 0,25% 1,5 mL) hanno dato sollievo immediato e completo, a conferma della sede dopo infiltrazioni sacroiliache inefficaci ([[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]). Vedi [[Sindrome da intrappolamento del nervo cluneo superiore]].
+
 ### L'altra faccia: infiltrazioni nel posto sbagliato
 Un uomo di 42 anni ha avuto 4 anni di sciatica nonostante **infiltrazioni epidurali, blocchi nervosi**, farmaci e PRP. La causa era un'ipertrofia del piriforme, vista solo con la RM del bacino ([[Fonte - Hammad 2026 - Ipertrofia del piriforme]]). Un'infiltrazione che non funziona può essere un indizio diagnostico: forse è stato colpito il bersaglio sbagliato.
 
@@ -39,6 +41,8 @@ Un uomo di 42 anni ha avuto 4 anni di sciatica nonostante **infiltrazioni epidur
 
 > [!warning] Conflitto di interessi
 > Il primo autore di [[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]] lavora per un'azienda che produce dispositivi per l'artrodesi sacroiliaca.
+
+- **Prolotherapy** (destrosio 10% con lidocaina) eco-guidata nel legamento sacrospinoso calcifico: 3 sedute, VAS da 10 a 1 a 3 mesi; un solo case report con fisioterapia concomitante ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]).
 
 ### Ruolo del fisioterapista
 - Pensare al blocco diagnostico quando l'esame clinico punta a una struttura ma l'imaging è negativo ([[Fonte - Jokela 2025 - Compressione del nervo safeno]]).

@@ -1,8 +1,8 @@
 ---
 tipo: concetto
 aliases: [test speciali, special tests, test ortopedici, cluster di test, accuratezza diagnostica]
-fonti: ["[[Fonte - Crookes 2023 - Dolore cronico di spalla]]", "[[Fonte - Zwerus 2026 - Dolore laterale di gomito non epicondilopatia]]", "[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Liu 2026 - Spina tibiale e tendine tibiale posteriore]]", "[[Fonte - Magee e Manske (manuale, 7ª ed.)]]", "[[Fonte - Reddy 2026 - Sarcoma del femore simulante distorsione MCL]]", "[[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]]", "[[Fonte - Jokela 2025 - Compressione del nervo safeno]]", "[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Crookes 2023 - Dolore cronico di spalla]]", "[[Fonte - Zwerus 2026 - Dolore laterale di gomito non epicondilopatia]]", "[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Liu 2026 - Spina tibiale e tendine tibiale posteriore]]", "[[Fonte - Magee e Manske (manuale, 7ª ed.)]]", "[[Fonte - Reddy 2026 - Sarcoma del femore simulante distorsione MCL]]", "[[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]]", "[[Fonte - Jokela 2025 - Compressione del nervo safeno]]", "[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Groesch 2026 - Discinesia scapolare da paralisi del nervo accessorio]]", "[[Fonte - Ummul 2026 - Tendinopatia del capo lungo del bicipite]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]", "[[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]", "[[Fonte - Kobayashi 2026 - Gomito a scatto da legamento anulare]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, test-clinici, hub]
 ---
 
@@ -35,6 +35,11 @@ Catalogo dei test d'esame citati nelle fonti, con l'accuratezza diagnostica quan
 | Espansione toracica | toracico | spondilite anchilosante se <2,5 cm (normale >5 cm) | — | [[Fonte - Dutton cap. 5 - Diagnosi differenziale]] |
 | Cluster di Sparkes (5 domande) | addome-tronco | dolore addominale di origine muscoloscheletrica | — | [[Fonte - Dutton cap. 5 - Diagnosi differenziale]] |
 | Segno del gluteo | anca-gluteo | patologia seria posteriore all'asse dell'anca: SLR, flessione d'anca e flessione del tronco limitate, *end-feel* vuoto | — | [[Fonte - Dutton cap. 5 - Diagnosi differenziale]] |
+| *Scapular Assistance Test* modificato | spalla | discinesia scapolare: la flessione migliora con l'assistenza alla scapola | affidabilità giudicata adeguata dagli autori; nessun numero | [[Fonte - Groesch 2026 - Discinesia scapolare da paralisi del nervo accessorio]] |
+| Speed, Yergason, *Upper-Cut* | spalla | tendinopatia del capo lungo del bicipite | specificità «moderata-alta» dichiarata, senza numeri | [[Fonte - Ummul 2026 - Tendinopatia del capo lungo del bicipite]] |
+| FAIR, *Pace sign*, *seated piriformis stretch* | anca-gluteo | cluster per sindrome glutea profonda | — | [[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]] |
+| Palpazione della cresta iliaca posteriore e segno di Tinel al punto di uscita | lombare | intrappolamento del nervo cluneo superiore | — | [[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]] |
+| Scatto in flessione a circa 100° con avambraccio in pronazione | gomito | intrappolamento del legamento anulare | 4 casi | [[Fonte - Kobayashi 2026 - Gomito a scatto da legamento anulare]] |
 
 ## Blocchi anestetici diagnostici
 Vedi anche [[Infiltrazioni e blocchi diagnostici]].

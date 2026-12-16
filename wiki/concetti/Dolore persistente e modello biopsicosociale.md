@@ -1,8 +1,8 @@
 ---
 tipo: concetto
 aliases: [modello biopsicosociale, dolore nociplastico, sensibilizzazione centrale, dolore cronico, reperti normali]
-fonti: ["[[Fonte - Dawod 2025 - Dolore muscoloscheletrico con reperti normali]]", "[[Fonte - Doan 2026 - Fibromialgia]]", "[[Fonte - King 2026 - Diagnosi dell'artrosi]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Reddy 2026 - Sarcoma del femore simulante distorsione MCL]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Dawod 2025 - Dolore muscoloscheletrico con reperti normali]]", "[[Fonte - Doan 2026 - Fibromialgia]]", "[[Fonte - King 2026 - Diagnosi dell'artrosi]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Reddy 2026 - Sarcoma del femore simulante distorsione MCL]]", "[[Fonte - Verwoerd 2026 - Traiettorie del dolore cervicale aspecifico]]", "[[Fonte - McClintock 2026 - Postura lombare reale dopo fisioterapia]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, dolore-persistente, biopsicosociale]
 ---
 
@@ -20,6 +20,8 @@ Una diagnosi differenziale per meccanismo: **meccanico, neuropatico, nociplastic
 - Gestione di stress e stile di vita, supporto psicosociale e lavorativo, obiettivi funzionali ([[Fonte - Dawod 2025 - Dolore muscoloscheletrico con reperti normali]]).
 - Farmaci con cautela; **oppioidi sconsigliati** ([[Fonte - Dawod 2025 - Dolore muscoloscheletrico con reperti normali]], [[Fonte - Doan 2026 - Fibromialgia]]).
 - Anche nell'artrosi la valutazione deve includere l'impatto su lavoro, tempo libero e vita sociale ([[Fonte - King 2026 - Diagnosi dell'artrosi]]).
+- **Fattori modificabili e prognosi del dolore cervicale**: stress, coping, cinesiofobia, autoefficacia, percezioni della malattia e fiducia nel fisioterapista erano associati alla traiettoria del dolore; sono associazioni, non prove che cambiarli cambi l'esito ([[Dolore cervicale aspecifico]], [[Fonte - Verwoerd 2026 - Traiettorie del dolore cervicale aspecifico]]).
+- **Il comportamento nella vita reale può differire da quello osservato in clinica**: sensori su un'intera giornata in 5 persone con lombalgia ([[Postura lombare e sensori indossabili]], [[Fonte - McClintock 2026 - Postura lombare reale dopo fisioterapia]]).
 
 ## Tensione con il resto del wiki
 > [!note] Equilibrio

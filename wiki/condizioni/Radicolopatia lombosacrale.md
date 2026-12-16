@@ -2,8 +2,8 @@
 tipo: condizione
 aliases: [sciatica, radicolopatia, lumbosacral radiculopathy, ernia discale lombare, LDH]
 regioni: ["[[Rachide lombare e bacino]]", "[[Anca e regione glutea]]"]
-fonti: ["[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Hammad 2026 - Ipertrofia del piriforme]]", "[[Fonte - Gao 2025 - Ernia discale e prostatite cronica]]", "[[Fonte - Maselli 2021 - Sindrome di Haglund scambiata per lombalgia]]", "[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Hammad 2026 - Ipertrofia del piriforme]]", "[[Fonte - Gao 2025 - Ernia discale e prostatite cronica]]", "[[Fonte - Maselli 2021 - Sindrome di Haglund scambiata per lombalgia]]", "[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]", "[[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, neurologia]
 ---
 
@@ -28,6 +28,9 @@ Disfunzione di una radice nervosa lombare o sacrale, più spesso da ernia discal
 |---|---|
 | **L5** | [[Sindrome del piriforme]], sindrome compartimentale da sforzo, [[Sindrome da stress tibiale mediale\|sindrome da stress tibiale]] o fibulare |
 | **S1** | ischiocrurali (stiramento, tendinopatia), conflitto ischio-femorale, borsite ischioglutea, [[Disfunzione dell'articolazione sacroiliaca]], fascite plantare |
+
+- **Nervo cluneo superiore**: dolore sulla cresta iliaca posteriore, Tinel positivo, irradiazione al gluteo e alla coscia posteriore ma di rado oltre il ginocchio; la RM lombare è normale ([[Sindrome da intrappolamento del nervo cluneo superiore]], [[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]).
+- **Sindrome glutea profonda** da calcificazione del legamento sacrospinoso: esame neurologico normale, cluster FAIR/Pace positivo, SLR non testabile ([[Sindrome del piriforme]], [[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]).
 
 ## Errori diagnostici in entrambe le direzioni
 - **Sciatica senza causa spinale**: 4 anni di trattamenti sul rachide prima di trovare un'ipertrofia del piriforme alla RM del bacino ([[Fonte - Hammad 2026 - Ipertrofia del piriforme]]).

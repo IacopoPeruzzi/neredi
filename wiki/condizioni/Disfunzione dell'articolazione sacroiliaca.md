@@ -2,8 +2,8 @@
 tipo: condizione
 aliases: [SIJD, cSIJD, dolore sacroiliaco, sacroiliac joint dysfunction]
 regioni: ["[[Rachide lombare e bacino]]", "[[Anca e regione glutea]]"]
-fonti: ["[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Banjade 2025 - Osteite condensante dell'ileo]]", "[[Fonte - Kondo 2026 - Spondilite anchilosante a esordio tardivo]]", "[[Fonte - Dutton (manuale, 6ª ed.)]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Banjade 2025 - Osteite condensante dell'ileo]]", "[[Fonte - Kondo 2026 - Spondilite anchilosante a esordio tardivo]]", "[[Fonte - Dutton (manuale, 6ª ed.)]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, sacroiliaca]
 ---
 
@@ -41,6 +41,8 @@ La SIJ è spesso sospettata, ma il gluteo posteriore ha molte altre cause. Va us
 | Osteite condensante dell'ileo | sclerosi iliaca triangolare, spazio articolare conservato, indici di infiammazione normali | [[Fonte - Banjade 2025 - Osteite condensante dell'ileo]] |
 | Sacroileite infiammatoria (spondiloartrite) | indici di infiammazione alti, erosioni, fusione | [[Fonte - Kondo 2026 - Spondilite anchilosante a esordio tardivo]] |
 | Sindrome del piriforme, tendinopatia degli ischiocrurali, legamento sacrotuberoso | zona sciatica o tuberosità ischiatica | [[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]] |
+
+- Due case report in cui la diagnosi sacroiliaca era sbagliata o incompleta: nel primo, le infiltrazioni sacroiliache non diedero alcun beneficio e la causa era il nervo cluneo superiore ([[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]); nel secondo i test di distrazione posteriore e *thigh thrust* erano positivi, ma la causa era una sindrome glutea profonda da calcificazione del legamento sacrospinoso ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]). Coerente con la bassa specificità dei test provocativi tradizionali ([[Fonte - Bai 2023 - Test IPP per la disfunzione sacroiliaca]]).
 
 ## Gestione
 Da cinture e fisioterapia fino a infiltrazioni, radiofrequenza e artrodesi mini-invasiva. Negli ultimi anni le procedure sono in forte aumento ([[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]). Nota: il primo autore di quella review lavora per un'azienda di dispositivi per la fusione sacroiliaca.

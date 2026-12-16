@@ -1,8 +1,8 @@
 ---
 tipo: concetto
 aliases: [ecografia, ecografia dinamica, US, ultrasound, eco-doppler, Doppler]
-fonti: ["[[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]]", "[[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]", "[[Fonte - Cocco 2026 - Ernia sinoviale post-LCA ed ecografia dinamica]]", "[[Fonte - Zheng 2026 - Malformazione arterovenosa plantare]]", "[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Hemmati 2024 - Dolore cronico al polso]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]]", "[[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]", "[[Fonte - Cocco 2026 - Ernia sinoviale post-LCA ed ecografia dinamica]]", "[[Fonte - Zheng 2026 - Malformazione arterovenosa plantare]]", "[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Hemmati 2024 - Dolore cronico al polso]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]", "[[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, imaging, ecografia]
 ---
 
@@ -20,10 +20,15 @@ Indagine per immagini con ultrasuoni: ambulatoriale, dinamica, senza radiazioni.
 | Ernia sinoviale dopo ricostruzione del LCA | dolore anterolaterale attribuito al ginocchio operato | [[Fonte - Cocco 2026 - Ernia sinoviale post-LCA ed ecografia dinamica]] |
 | Malformazione arterovenosa plantare | radiografie normali, terapia per presunta cellulite, eco-doppler venoso negativo per TVP | [[Fonte - Zheng 2026 - Malformazione arterovenosa plantare]] |
 
+- **Calcificazione del legamento sacrospinoso** (focus iperecogeno di circa 10 × 3 mm con ombra) e nervo sciatico rigonfio (12 mm contro 8 mm) ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]).
+- **Edema attorno al nervo cluneo superiore**; il nervo è di solito troppo piccolo per vederlo, quindi si mira al piano fasciale sulla cresta iliaca ([[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]).
+
 ### Ecografia dinamica
 Con la compressione e il rilascio della sonda e il box Doppler si vede un **flusso bidirezionale** attraverso il difetto capsulare. È il "segno di Cocco", proposto come complemento dinamico all'esame ([[Fonte - Cocco 2026 - Ernia sinoviale post-LCA ed ecografia dinamica]]).
 
 Dopo una ricostruzione del LCA, l'ecografia esplora la parte esterna del ginocchio: sinovite reattiva, fistole, neuromi, borsiti, cisti, tendinopatia rotulea, complicanze delle viti ([[Fonte - Cocco 2026 - Ernia sinoviale post-LCA ed ecografia dinamica]]).
+
+- Lo scorrimento ridotto del nervo sciatico durante la manovra FAIR ha dato la correlazione dinamica dell'intrappolamento ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]).
 
 ### Posto nel percorso diagnostico
 - **Ginocchio, calcificazioni**: primo esame ambulatoriale utile. La RM conferma e valuta i tessuti molli; la TC dual-energy distingue dalla gotta ([[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]).

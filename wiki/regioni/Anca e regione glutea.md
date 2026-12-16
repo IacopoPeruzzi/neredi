@@ -1,8 +1,8 @@
 ---
 tipo: regione
 aliases: [anca, hip, gluteo, regione glutea, inguine]
-fonti: ["[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Aguirre-Rodríguez 2024 - Valutazione sistematica dell'anca]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Hammad 2026 - Ipertrofia del piriforme]]", "[[Fonte - Dutton (manuale, 6ª ed.)]]", "[[Fonte - Magee e Manske (manuale, 7ª ed.)]]", "[[Fonte - Petty e Ryder (manuale, 5ª ed.)]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]", "[[Fonte - Aguirre-Rodríguez 2024 - Valutazione sistematica dell'anca]]", "[[Fonte - Reckling 2025 - Dolore gluteo posteriore in sei zone]]", "[[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]", "[[Fonte - Hammad 2026 - Ipertrofia del piriforme]]", "[[Fonte - Dutton (manuale, 6ª ed.)]]", "[[Fonte - Magee e Manske (manuale, 7ª ed.)]]", "[[Fonte - Petty e Ryder (manuale, 5ª ed.)]]", "[[Fonte - Dutton cap. 5 - Diagnosi differenziale]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]", "[[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, regione/anca]
 ---
 
@@ -33,6 +33,9 @@ Tabella 5-15 di [[Fonte - Dutton cap. 5 - Diagnosi differenziale]]:
 ## Esame
 Anamnesi (displasia, epifisiolisi, sport, familiarità), marcia (antalgica, **Trendelenburg**), ROM, forza, palpazione, test specifici ([[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]). FABER e FADIR tra le manovre ad alta resa ([[Fonte - Bateman 2024 - Mimic della radicolopatia lombosacrale]]).
 
+- **Cluster per la sindrome glutea profonda**: FAIR (flessione, adduzione, intrarotazione), *Pace sign* e *seated piriformis stretch*; SLR spesso non testabile per il dolore ([[Sindrome del piriforme]], [[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]).
+- Dolore sulla cresta iliaca posteriore con irradiazione al gluteo e alla coscia posteriore, ma non oltre il ginocchio: considerare il nervo cluneo superiore ([[Sindrome da intrappolamento del nervo cluneo superiore]], [[Fonte - Abd-Elsayed 2026 - Nervo cluneo superiore]]).
+
 ## Imaging
 Radiografia AP di anca e bacino in carico come primo esame; infiltrazione eco-guidata di anestetico per il dolore intra-articolare ([[Fonte - Chamberlain 2021 - Dolore d'anca nell'adulto]]). RM del bacino nella sciatica extraspinale ([[Fonte - Hammad 2026 - Ipertrofia del piriforme]]).
 
@@ -44,3 +47,5 @@ FAI, lesioni del labbro e lesioni del gluteo medio hanno buoni esiti chirurgici 
 
 ## Relazioni
 [[Rachide lombare e bacino]] · [[Disfunzione dell'articolazione sacroiliaca]] · [[Radicolopatia lombosacrale]]
+
+Condizioni: [[Sindrome del piriforme]] · [[Sindrome da intrappolamento del nervo cluneo superiore]]

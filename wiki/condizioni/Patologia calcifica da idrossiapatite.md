@@ -2,8 +2,8 @@
 tipo: condizione
 aliases: [calcific tendinitis, tendinite calcifica, periartrite calcifica acuta, ACP, HADD, calcificazione da idrossiapatite]
 regioni: ["[[Spalla]]", "[[Ginocchio]]", "[[Gamba, caviglia e piede]]"]
-fonti: ["[[Fonte - Pruski 2025 - Periartrite calcifica della prima MTF]]", "[[Fonte - Voravitvet 2026 - Tendinite calcifica del piccolo rotondo]]", "[[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]", "[[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]]", "[[Fonte - Crookes 2023 - Dolore cronico di spalla]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Pruski 2025 - Periartrite calcifica della prima MTF]]", "[[Fonte - Voravitvet 2026 - Tendinite calcifica del piccolo rotondo]]", "[[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]", "[[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]]", "[[Fonte - Crookes 2023 - Dolore cronico di spalla]]", "[[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, patologia-calcifica]
 ---
 
@@ -25,6 +25,8 @@ Depositi di cristalli di **idrossiapatite di calcio** in tendini, legamenti o te
 | LCL del ginocchio | 4 pazienti | dolore laterale, dolore allo stress in valgo o varo | FANS + fisioterapia (± aspirazione e infiltrazione) | [[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]] |
 | LCL del ginocchio | donna, 49 anni | dolore cronico, dolore allo stress in varo | onde d'urto radiali (rESWT) | [[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]] |
 
+- **Legamento sacrospinoso**: calcificazione isolata come causa di sindrome glutea profonda, con sciatica refrattaria ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]). Vedi [[Sindrome del piriforme]].
+
 ## Imaging
 - La radiografia spesso mostra il deposito ([[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]).
 
@@ -40,6 +42,7 @@ Depositi di cristalli di **idrossiapatite di calcio** in tendini, legamenti o te
 ## Gestione
 - Prima scelta conservativa: FANS e fisioterapia; poi infiltrazione o aspirazione eco-guidata ([[Infiltrazioni e blocchi diagnostici]]), rESWT ([[Onde d'urto extracorporee]]); chirurgia artroscopica se fallisce la terapia conservativa ([[Fonte - Sousa 2025 - Calcificazione del LCL trattata con onde d'urto]], [[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]). **Livello di evidenza: solo case report e serie di casi.**
 - In alcuni casi la calcificazione si risolve spontaneamente ([[Fonte - Intekhab 2026 - Calcificazione del LCL del ginocchio (serie)]]).
+- Nel caso del legamento sacrospinoso, la *prolotherapy* eco-guidata con destrosio e lidocaina ha accompagnato la risoluzione dei sintomi; gli autori ipotizzano stabilizzazione e forse riassorbimento ([[Fonte - Yoon 2025 - Calcificazione del legamento sacrospinoso]]). Evidenza: un solo case report. La stessa fonte riporta in modo non coerente se la calcificazione sia scomparsa o rimasta invariata (vedi la fonte).
 
 ## Relazioni
 - [[Spalla]], [[Ginocchio]], [[Gamba, caviglia e piede]] · [[Imaging muscoloscheletrico]] · [[Diagnosi differenziale in fisioterapia]]

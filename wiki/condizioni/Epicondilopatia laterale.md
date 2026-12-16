@@ -2,8 +2,8 @@
 tipo: condizione
 aliases: [gomito del tennista, tennis elbow, LET, lateral elbow tendinopathy, epicondilite laterale]
 regioni: ["[[Gomito]]"]
-fonti: ["[[Fonte - Zwerus 2026 - Dolore laterale di gomito non epicondilopatia]]", "[[Fonte - Nutter 2026 - Sublussazione del capitello radiale nell'adulto]]"]
-aggiornato: 2026-12-02
+fonti: ["[[Fonte - Zwerus 2026 - Dolore laterale di gomito non epicondilopatia]]", "[[Fonte - Nutter 2026 - Sublussazione del capitello radiale nell'adulto]]", "[[Fonte - Kobayashi 2026 - Gomito a scatto da legamento anulare]]"]
+aggiornato: 2026-12-16
 tags: [fisioterapia, tendinopatia]
 ---
 
@@ -28,6 +28,7 @@ In una coorte prospettica di 170 pazienti con dolore laterale di gomito, il **46
 
 ## Diagnosi differenziale
 - Instabilità posterolaterale rotatoria, patologia intra-articolare (corpi liberi, plica), sublussazione del capitello radiale ([[Fonte - Nutter 2026 - Sublussazione del capitello radiale nell'adulto]]). Elenco completo da estrarre dalla fonte.
+- **Scatto doloroso** del gomito: in 4 casi l'epicondilite laterale (con segnale alto all'origine dell'ECRB alla RM) era associata a un intrappolamento del legamento anulare degenerato; lo scatto avviene in flessione con pronazione ([[Gomito a scatto da legamento anulare]], [[Fonte - Kobayashi 2026 - Gomito a scatto da legamento anulare]]). Qui non è una diagnosi alternativa, ma una condizione che si associa all'epicondilite.
 
 ## Relazioni
 - [[Gomito]] · [[Test clinici]] · [[Errore e ritardo diagnostico]]
